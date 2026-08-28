@@ -66,3 +66,7 @@ logs/
 *.sqlite3
 temp/
 tmp/
+/docs
+
+#AI Related
+tasks/
