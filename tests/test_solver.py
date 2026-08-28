@@ -79,7 +79,7 @@ class TestEcoSyncSolver(unittest.TestCase):
         self.assertEqual(response.savings.carbon_saved_percent, 0.0)
         self.assertEqual(response.savings.cost_saved_brl, 0.0)
         self.assertEqual(response.savings.cost_saved_percent, 0.0)
-        self.assertIn("already the most carbon-efficient", response.recommendation_summary)
+        self.assertIn("já é a opção mais eficiente", response.recommendation_summary)
 
     def test_zero_power_workload(self):
         """
