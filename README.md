@@ -8,11 +8,11 @@ O **EcoOps** é uma API de *Green Computing* desenvolvida em **FastAPI** e **Pyd
 
 ## 🎯 Objetivo do Projeto
 
-No Sistema Interligado Nacional (SIN), o corte forçado de energia renovável (*curtailment*) atingiu **20,6% de toda a geração eólica e solar em 2025**, gerando mais de **R$ 6,5 bilhões em perdas financeiras** devido a gargalos de transmissão e falta de sincronia com a demanda.
+No Sistema Interligado Nacional (SIN), o corte forçado de energia renovável (*curtailment*) atingiu **20,6% de toda a geração eólica e solar em 2025**, gerando mais de **R\$ 6,5 bilhões em perdas financeiras** devido a gargalos de transmissão e falta de sincronia com a demanda.
 
 O EcoOps atua como uma solução de **Resposta da Demanda Computacional (*Demand-Side Management*)**:
-* **Horários Limpos (11h–14h):** Aproveita o excesso de geração solar (*Solar Surplus*), com intensidade de apenas **$25\text{–}35\text{ gCO}_2\text{eq/kWh}$** e tarifa base ($\text{R\$ } 0,55\text{/kWh}$).
-* **Horários de Pico (18h–21h):** Evita o despacho de termelétricas fósseis a gás (*Peakers*), que chegam a **$185\text{–}220\text{ gCO}_2\text{eq/kWh}$** e tarifa inflacionada em $3\times$ ($\text{R\$ } 1,65\text{/kWh}$).
+* **Horários Limpos (11h–14h):** Aproveita o excesso de geração solar (*Solar Surplus*), com intensidade de apenas **25 a 35 gCO2eq/kWh** e tarifa base (**R\$ 0,55/kWh**).
+* **Horários de Pico (18h–21h):** Evita o despacho de termelétricas fósseis a gás (*Peakers*), que chegam a **185 a 220 gCO2eq/kWh** e tarifa inflacionada em 3x (**R\$ 1,65/kWh**).
 
 ---
 

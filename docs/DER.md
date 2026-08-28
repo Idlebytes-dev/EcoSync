@@ -17,7 +17,7 @@
 
 | Versão | Data | Autor | Descrição das Modificações |
 | :--- | :--- | :--- | :--- |
-| **1.0** | 28 de agosto de 2026 | Henry Maia Fagundes | Versão baseline inicial estabelecendo a arquitetura in-memory de alta performance em FastAPI/Pydantic V2, fundamentação de transição energética no SIN (curtailment de 20,6% e R$ 6,5 bi em perdas), calibração ONS/MCTI/ANEEL/CCEE, formulação matemática de otimização por janela deslizante com aritmética circular de 24 horas (módulo 24), contratos REST, matriz de rastreabilidade e suíte de testes unitários. |
+| **1.0** | 28 de agosto de 2026 | Henry Maia Fagundes | Versão baseline inicial estabelecendo a arquitetura in-memory de alta performance em FastAPI/Pydantic V2, fundamentação de transição energética no SIN (curtailment de 20,6% e R\$ 6,5 bi em perdas), calibração ONS/MCTI/ANEEL/CCEE, formulação matemática de otimização por janela deslizante com aritmética circular de 24 horas (módulo 24), contratos REST, matriz de rastreabilidade e suíte de testes unitários. |
 
 ---
 
@@ -79,7 +79,7 @@
 ### 1.1 Finalidade
 Este Documento de Especificação de Requisitos de Software (DER) provê a definição formal, inequívoca e verificável dos requisitos funcionais, não-funcionais, regras matemáticas e arquitetura do sistema **EcoOps: Motor de Agendamento Inteligente de Cargas de Trabalho Consciente de Carbono e Custos**.
 
-O EcoOps foi concebido para endereçar um dos desafios estruturais mais críticos da transição energética e da sustentabilidade no Brasil: o fenômeno do **curtailment** (corte compulsório e vertimento de geração renovável) no Sistema Interligado Nacional (SIN). Em 2025, o SIN registrou o desperdício acumulado de **20,6% de toda a energia eólica e solar gerada**, resultando em perdas financeiras consolidadas superiores a **R$ 6,5 bilhões**, decorrentes de gargalos de transmissão nas linhas de escoamento do Subsistema Nordeste para os centros de carga do Sudeste/Centro-Oeste e da falta de sincronia temporal entre os picos de geração renovável e a curva de demanda elétrica.
+O EcoOps foi concebido para endereçar um dos desafios estruturais mais críticos da transição energética e da sustentabilidade no Brasil: o fenômeno do **curtailment** (corte compulsório e vertimento de geração renovável) no Sistema Interligado Nacional (SIN). Em 2025, o SIN registrou o desperdício acumulado de **20,6% de toda a energia eólica e solar gerada**, resultando em perdas financeiras consolidadas superiores a **R\$ 6,5 bilhões**, decorrentes de gargalos de transmissão nas linhas de escoamento do Subsistema Nordeste para os centros de carga do Sudeste/Centro-Oeste e da falta de sincronia temporal entre os picos de geração renovável e a curva de demanda elétrica.
 
 Neste cenário de assimetria física e econômica, o EcoOps atua como um mecanismo avançado de **Resposta da Demanda Computacional (*Demand-Side Management* / *Load Shifting*)**. A plataforma permite que desenvolvedores, orquestradores de pipelines (como Apache Airflow, Kubernetes CronJobs) e aplicações analíticas desloquem temporalmente cargas computacionais intensivas (como treinamento de Modelos de Linguagem, renderização 3D, ETLs e processamento em lote) para os horários de maior excedente de energia limpa (*Solar Surplus* e *Wind Peak*) e menor custo tarifário, reduzindo drasticamente tanto as emissões de gases de efeito estufa quanto os custos operacionais de eletricidade.
 
@@ -96,10 +96,10 @@ Este documento segue rigorosamente os padrões normativos **IEEE Std 830-1998** 
   - **RECOMENDA-SE:** Diretriz de alta prioridade.
   - **PODE:** Capacidade opcional ou extensível.
 - **Notação Matemática e Unidades:**
-  - Emissões em gramas de dióxido de carbono equivalente ($\text{gCO}_2\text{eq}$).
-  - Intensidade de carbono em $\text{gCO}_2\text{eq/kWh}$.
-  - Potência elétrica em quilowatts ($\text{kW}$) e energia consumida em quilowatts-hora ($\text{kWh}$).
-  - Valores monetários em Real Brasileiro ($\text{R\$}$ ou $\text{BRL}$).
+  - Emissões em gramas de dióxido de carbono equivalente (gCO2eq).
+  - Intensidade de carbono em gCO2eq/kWh.
+  - Potência elétrica em quilowatts (kW) e energia consumida em quilowatts-hora (kWh).
+  - Valores monetários em Real Brasileiro (R\$ ou $\text{BRL}$).
   - Tempo e duração em horas inteiras ($h \in [0, 23]$).
 
 ### 1.3 Público-Alvo e Sugestões de Leitura
@@ -109,7 +109,7 @@ Este documento segue rigorosamente os padrões normativos **IEEE Std 830-1998** 
 
 ### 1.4 Escopo do Produto
 O EcoOps é um serviço de backend leve, autônomo e de alta performance que:
-1. Carrega e valida em memória uma série temporal horária de 24 pontos de telemetria da rede elétrica contendo intensidade de carbono ($\text{gCO}_2\text{eq/kWh}$), fonte de geração predominante e tarifa ($\text{R\$/kWh}$).
+1. Carrega e valida em memória uma série temporal horária de 24 pontos de telemetria da rede elétrica contendo intensidade de carbono (gCO2eq/kWh), fonte de geração predominante e tarifa (R\$ / kWh).
 2. Recebe requisições de agendamento de tarefas contínuas especificadas por nome, duração ($D$), prazo limite a partir de agora ($W$), potência estimada ($P$) e hora atual ($H_{\text{cur}}$).
 3. Executa um algoritmo determinístico de janela deslizante com aritmética circular em módulo 24 para encontrar a janela ótima de execução.
 4. Gera um relatório comparativo detalhado entre a execução imediata e o agendamento ótimo, fornecendo detalhamento slot a slot para visualização gráfica em dashboards e resumo em linguagem natural.
@@ -126,7 +126,7 @@ O EcoOps é um serviço de backend leve, autônomo e de alta performance que:
 | **ANEEL** | Agência Nacional de Energia Elétrica — Órgão regulador do setor elétrico brasileiro. |
 | **API** | *Application Programming Interface* — Interface de Programação de Aplicações. |
 | **BDO** | Boletim Diário da Operação emitido pelo ONS com balanços de geração e vertimento. |
-| **BRL / R$** | *Brazilian Real* — Moeda oficial do Brasil. |
+| **BRL / R\$** | *Brazilian Real* — Moeda oficial do Brasil. |
 | **CCEE** | Câmara de Comercialização de Energia Elétrica — Entidade gestora do mercado de eletricidade. |
 | **CORS** | *Cross-Origin Resource Sharing* — Mecanismo de segurança de navegadores para controle de requisições entre origens distintas. |
 | **Curtailment** | Corte ou redução forçada de geração de energia renovável por restrições de escoamento na rede de transmissão. |
@@ -154,9 +154,9 @@ O EcoOps é um serviço de backend leve, autônomo e de alta performance que:
 1. **IEEE Std 830-1998:** *IEEE Recommended Practice for Software Requirements Specifications*, IEEE Computer Society.
 2. **ISO/IEC/IEEE 29148:2018:** *Systems and software engineering — Requirements engineering*, ISO/IEC/IEEE.
 3. **ONS (Operador Nacional do Sistema Elétrico):** *Portal de Dados Abertos — Conjunto de Dados de Geração por Usina (`geracao-usina-2`) e Boletim Diário da Operação (BDO)* — Curvas de Despacho Hidro-Térmico-Eólico-Solar e Vertimento no Subsistema Nordeste.
-4. **MCTI / EPE (Ministério da Ciência, Tecnologia e Inovação / Empresa de Pesquisa Energética):** *Fatores Médios de Emissão de CO2 da Geração de Energia Elétrica no Sistema Interligado Nacional (SIN)* — Metodologia de Cálculo de Intensidade Média e Marginal de Carbono ($\text{gCO}_2\text{eq/kWh}$).
+4. **MCTI / EPE (Ministério da Ciência, Tecnologia e Inovação / Empresa de Pesquisa Energética):** *Fatores Médios de Emissão de CO2 da Geração de Energia Elétrica no Sistema Interligado Nacional (SIN)* — Metodologia de Cálculo de Intensidade Média e Marginal de Carbono (gCO2eq/kWh).
 5. **ANEEL / CCEE (Agência Nacional de Energia Elétrica / Câmara de Comercialização de Energia Elétrica):** *Resolução Normativa ANEEL nº 1.000/2021 (Estrutura Tarifária Horossazonal Verde/Azul) e Regras de Comercialização do Preço de Liquidação das Diferenças (PLD Horário)*.
-6. **Volt Robotics / Canal Solar / Agência iNFRA (2025):** *Estudo Técnico-Econômico: "Impactos Econômicos do Curtailment nas Renováveis no SIN"* — Análise de Perdas Financeiras (R$ 6,5 bi) e Desperdício de Geração Eólica/Solar (20,6%).
+6. **Volt Robotics / Canal Solar / Agência iNFRA (2025):** *Estudo Técnico-Econômico: "Impactos Econômicos do Curtailment nas Renováveis no SIN"* — Análise de Perdas Financeiras (R\$ 6,5 bi) e Desperdício de Geração Eólica/Solar (20,6%).
 7. **Especificação OpenAPI 3.1.0:** *OpenAPI Initiative*, 2021.
 8. **Green Software Foundation:** *Carbon Aware SDK & Specification Guidelines*, 2023.
 9. **Python Software Foundation:** *PEP 585 — Type Hinting Generics in Standard Collections*, 2020.
@@ -180,34 +180,34 @@ graph TD
     end
 
     subgraph EcoOps Backend Service
-        subgraph Camada de Ingestão e Validação
-            BOOT["Startup Loader: TypeAdapter(list[GridTelemetryItem])"]
-            DATA[("backend/data/grid_telemetry.json<br/>(24 Horas em Memória)")]
+        subgraph Camada de Ingestao e Validacao
+            BOOT["Startup Loader: TypeAdapter"]
+            DATA[("grid_telemetry.json (24h em Memoria)")]
         end
 
         subgraph Camada de Controladores FastAPI
-            API_HEALTH["GET /<br/>(Health Check)"]
-            API_TEL["GET /api/grid-telemetry<br/>(Telemetria Base)"]
-            API_SCHED["POST /api/schedule<br/>(Otimizador de Cargas)"]
-            CORS["CORSMiddleware (allow_origins='*')"]
+            API_HEALTH["GET / (Health Check)"]
+            API_TEL["GET /api/grid-telemetry"]
+            API_SCHED["POST /api/schedule"]
+            CORS["CORSMiddleware"]
         end
 
-        subgraph Camada de Domínio e Contratos Pydantic V2
-            REQ["ScheduleRequest<br/>(Validação: deadline >= duration)"]
-            RESP["ScheduleResponse<br/>(Métricas, Detalhes e Economia)"]
+        subgraph Camada de Dominio e Contratos Pydantic V2
+            REQ["ScheduleRequest (Validacao: deadline >= duration)"]
+            RESP["ScheduleResponse (Metricas e Economia)"]
         end
 
-        subgraph Camada de Otimização - Solver
-            SOLVER["optimize_schedule()<br/>(Aritmética Circular: (hour + i) % 24)"]
-            EVAL["_evaluate_window()<br/>(Métricas de Carbono, Custo e Slots)"]
-            TIE["Hierarquia de Desempate<br/>(1º Carbono -> 2º Custo -> 3º Início)"]
+        subgraph Camada de Otimizacao - Solver
+            SOLVER["optimize_schedule() (Modulo 24)"]
+            EVAL["_evaluate_window() (Carbono, Custo e Slots)"]
+            TIE["Hierarquia de Desempate (Carbono -> Custo -> Inicio)"]
         end
     end
 
-    DATA -->|Validação no Boot| BOOT
+    DATA --> BOOT
     BOOT --> DATA
-    FE -->|HTTP/REST| CORS
-    CRON -->|HTTP/REST| CORS
+    FE --> CORS
+    CRON --> CORS
     CORS --> API_HEALTH
     CORS --> API_TEL
     CORS --> API_SCHED
@@ -224,7 +224,7 @@ graph TD
 ### 2.2 Funções do Produto (Resumo Executivo)
 1. **Ingestão e Validação In-Memory de Telemetria:** Lê a série de 24 horas contendo dados ambientais e tarifários, validando no boot via `TypeAdapter`.
 2. **Otimização Contínua de Cargas:** Varre todas as janelas possíveis $k \in [0, W - D]$ a partir de $H_{\text{cur}}$, aplicando rotação circular de 24 horas.
-3. **Avaliação Multicritério:** Identifica a janela que minimiza primeiramente as emissões de $\text{gCO}_2\text{eq}$, com desempate por custo financeiro ($\text{R\$}$) e início mais próximo.
+3. **Avaliação Multicritério:** Identifica a janela que minimiza primeiramente as emissões de gCO2eq, com desempate por custo financeiro (R\$) e início mais próximo.
 4. **Relatório Analítico Comparativo:** Retorna a linha de base imediata, a janela ótima, o resumo de economia (absoluta e percentual) e o detalhamento slot a slot para montagem de gráficos.
 5. **Recomendações em Linguagem Natural:** Gera mensagens contextualizadas em português instruindo o operador sobre o ganho ecológico e financeiro.
 
@@ -241,7 +241,7 @@ graph TD
 - **Framework Web:** FastAPI 0.115.6+ executado sobre servidor ASGI Uvicorn.
 - **Validador de Esquemas:** Pydantic 2.10.4+ com tipagem moderna PEP 585.
 - **Sistema Operacional:** Linux / macOS / Windows.
-- **Consumo de Recursos:** $< 50\text{ MB}$ de memória RAM em regime de operação in-memory.
+- **Consumo de Recursos:** < 50 MB de memória RAM em regime de operação in-memory.
 
 ### 2.5 Restrições de Projeto e Implementação
 1. **Operação 100% In-Memory:** Nenhuma dependência de banco de dados relacional ou serviços em nuvem no MVP.
@@ -251,7 +251,7 @@ graph TD
 
 ### 2.6 Premissas e Dependências
 1. **Integridade da Telemetria:** O arquivo `backend/data/grid_telemetry.json` deve conter exatamente 24 objetos horários correspondentes às horas 0 a 23.
-2. **Unidades de Entrada:** O usuário fornece a potência em quilowatts ($\text{kW}$) e a duração/prazo em horas inteiras.
+2. **Unidades de Entrada:** O usuário fornece a potência em quilowatts (kW) e a duração/prazo em horas inteiras.
 
 ### 2.7 Escopo Futuro e Requisitos Diferidos
 - **RF-DIF-01 (Múltiplos Subsistemas Elétricos):** Suporte a telemetrias regionais do ONS (Subsistemas Sul, Sudeste, Norte e Nordeste).
@@ -264,21 +264,21 @@ graph TD
 
 A telemetria horária do EcoOps (`backend/data/grid_telemetry.json`) foi rigorosamente calibrada com base em dados operacionais reais do Sistema Interligado Nacional (SIN), refletindo o perfil hidrológico, eólico, solar e térmico do Subsistema Nordeste e a estrutura tarifária regulada pela ANEEL e CCEE.
 
-#### 2.8.1 Calibração da Intensidade de Carbono ($\text{gCO}_2\text{eq/kWh}$)
+#### 2.8.1 Calibração da Intensidade de Carbono (gCO2eq/kWh)
 A intensidade de carbono horária $I[h]$ é calculada como a média ponderada das emissões específicas de cada fonte de geração despachada no horário $h$, utilizando os fatores de emissão do Ministério da Ciência, Tecnologia e Inovação (MCTI) e da Empresa de Pesquisa Energética (EPE):
 
 $$I[h] = \frac{\sum_{s \in \text{Fontes}} G_s[h] \cdot EF_s}{\sum_{s \in \text{Fontes}} G_s[h]}$$
 
-Onde $G_s[h]$ é a potência gerada pela fonte $s$ no horário $h$ (conforme dados do ONS) e $EF_s$ é o fator de emissão da fonte ($\text{Solar} = 0\text{ g/kWh}$, $\text{Eólica} = 0\text{ g/kWh}$, $\text{Hídrica} \approx 4\text{ a }10\text{ g/kWh}$ por emissões biogênicas de reservatório, $\text{Gás Natural Peaker} \approx 420\text{ a }500\text{ g/kWh}$ em ciclo aberto).
+Onde $G_s[h]$ é a potência gerada pela fonte $s$ no horário $h$ (conforme dados do ONS) e $EF_s$ é o fator de emissão da fonte (Solar = 0 g/kWh, Eólica = 0 g/kWh, Hídrica ≈ 4 a 10 g/kWh por emissões biogênicas de reservatório, Gás Natural Peaker ≈ 420 a 500 g/kWh em ciclo aberto).
 
-- **Vale de "Solar Surplus" (11h00 às 14h00):** Durante o pico de irradiação solar no semiárido nordestino, a geração solar e eólica combinada supera a carga local do subsistema, derrubando a intensidade de carbono para a faixa de **$25\text{ a }35\text{ gCO}_2\text{eq/kWh}$** (rotulada como *"Solar Surplus"*).
-- **Pico Térmico Fóssil (18h00 às 21h00):** Com o pôr do sol e o encerramento da geração fotovoltaica, somado ao pico de consumo da curva de carga nacional, o ONS é forçado a despachar usinas termelétricas a gás fóssil de resposta rápida (*Gas Thermal Peakers*), elevando a intensidade de carbono para **$185\text{ a }220\text{ gCO}_2\text{eq/kWh}$** (um aumento de até $8,8\times$ em relação ao meio-dia).
+- **Vale de "Solar Surplus" (11h00 às 14h00):** Durante o pico de irradiação solar no semiárido nordestino, a geração solar e eólica combinada supera a carga local do subsistema, derrubando a intensidade de carbono para a faixa de **25 a 35 gCO2eq/kWh** (rotulada como *"Solar Surplus"*).
+- **Pico Térmico Fóssil (18h00 às 21h00):** Com o pôr do sol e o encerramento da geração fotovoltaica, somado ao pico de consumo da curva de carga nacional, o ONS é forçado a despachar usinas termelétricas a gás fóssil de resposta rápida (*Gas Thermal Peakers*), elevando a intensidade de carbono para **185 a 220 gCO2eq/kWh** (um aumento de até $8,8\times$ em relação ao meio-dia).
 
-#### 2.8.2 Calibração da Estrutura Tarifária ($\text{R\$/kWh}$)
+#### 2.8.2 Calibração da Estrutura Tarifária (R\$ / kWh)
 A estrutura tarifária horária $T[h]$ reflete a **Tarifa Horossazonal Verde/Azul da ANEEL** combinada com o **Preço de Liquidação das Diferenças (PLD Horário) da CCEE**:
 
-- **Período Fora de Ponta (00h00 às 17h00 e 22h00 às 23h00):** Tarifa base de energia calibrada em **$\text{R\$ } 0,55\text{/kWh}$**, refletindo custos marginais de operação baixos e disponibilidade hídrica/renovável.
-- **Período de Ponta (18h00 às 21h00):** Tarifa de ponta calibrada em **$\text{R\$ } 1,65\text{/kWh}$** (fator multiplicador regulatório de $3,0\times$), internalizando o custo marginal de operação elevado e o custo unitário do combustível fóssil das termelétricas peakers.
+- **Período Fora de Ponta (00h00 às 17h00 e 22h00 às 23h00):** Tarifa base de energia calibrada em **R\$ 0,55/kWh**, refletindo custos marginais de operação baixos e disponibilidade hídrica/renovável.
+- **Período de Ponta (18h00 às 21h00):** Tarifa de ponta calibrada em **R\$ 1,65/kWh** (fator multiplicador regulatório de $3,0\times$), internalizando o custo marginal de operação elevado e o custo unitário do combustível fóssil das termelétricas peakers.
 
 #### 2.8.3 Fundamentação Física e Dinâmica de Fluxo de Potência do SIN
 A variação temporal observada nos dados é fundamentada na física do Sistema Interligado Nacional:
@@ -338,8 +338,8 @@ A variação temporal observada nos dados é fundamentada na física do Sistema 
 
 ##### RF-OPT-03: Hierarquia de Desempate Multicritério
 - **Descrição:** O sistema DEVE selecionar a janela ótima seguindo estritamente a ordem:
-  1. Menor emissão total de carbono ($\text{gCO}_2$).
-  2. Menor custo financeiro total ($\text{R\$}$).
+  1. Menor emissão total de carbono (gCO2eq).
+  2. Menor custo financeiro total (R\$).
   3. Menor deslocamento de início ($k$ mais próximo).
 
 ---
@@ -394,19 +394,19 @@ A variação temporal observada nos dados é fundamentada na física do Sistema 
 
 ```mermaid
 flowchart LR
-    subgraph Atores ["Atores"]
-        DEV["Engenheiro de Software / Pipeline (Ator)"]
-        DASH["Frontend / Dashboard ESG (Ator)"]
+    subgraph Atores
+        DEV["Engenheiro de Software / Pipeline"]
+        DASH["Frontend / Dashboard ESG"]
     end
 
     subgraph FronteiraSistema ["Sistema EcoOps"]
-        CDU1(["CDU01: Calcular Agendamento Ótimo de Carga"])
-        CDU2(["CDU02: Consultar Telemetria Horária da Rede"])
-        CDU3(["CDU03: Verificar Integridade e Saúde da API"])
+        CDU1["CDU01: Calcular Agendamento Otimo de Carga"]
+        CDU2["CDU02: Consultar Telemetria Horaria da Rede"]
+        CDU3["CDU03: Verificar Integridade e Saude da API"]
         
-        SUB1(["Avaliar Janela Imediata (k = 0)"])
-        SUB2(["Varredura Circular de Janelas Candidatas"])
-        SUB3(["Calcular Economia e Gerar Recomendação"])
+        SUB1["Avaliar Janela Imediata (k = 0)"]
+        SUB2["Varredura Circular de Janelas Candidatas"]
+        SUB3["Calcular Economia e Gerar Recomendacao"]
     end
 
     DEV --> CDU1
@@ -414,9 +414,9 @@ flowchart LR
     DASH --> CDU2
     DEV --> CDU3
 
-    CDU1 -.->|«inclui»| SUB1
-    CDU1 -.->|«inclui»| SUB2
-    CDU1 -.->|«inclui»| SUB3
+    CDU1 -.->|inclui| SUB1
+    CDU1 -.->|inclui| SUB2
+    CDU1 -.->|inclui| SUB3
 ```
 
 ---
@@ -432,7 +432,7 @@ flowchart LR
   5. Aplica os critérios de desempate e identifica a janela com menor emissão.
   6. Calcula a economia absoluta e percentual de carbono e custo.
   7. Constrói a mensagem em linguagem natural em português.
-  8. Retorna o objeto `ScheduleResponse` estruturado com HTTP 200 em $< 5\text{ms}$.
+  8. Retorna o objeto `ScheduleResponse` estruturado com HTTP 200 em < 5ms.
 - **Fluxos Alternativos:**
   - *1A (Prazo Menor que a Duração — $W < D$):* O validador rejeita a requisição e retorna HTTP 422 Unprocessable Entity com a mensagem de erro.
   - *1B (Potência Nula — $P = 0.0$):* O sistema processa normalmente, retornando emissões zero e economia $0.0\%$.
@@ -471,7 +471,7 @@ flowchart LR
 - **Descrição da Regra:**
   Dada uma duração de tarefa $D$ e um prazo máximo de conclusão $W$ horas a partir da hora atual $H_{\text{cur}}$ (com $D \le W$), o número total de janelas candidatas $N_{janelas}$ e os deslocamentos válidos $k$ são estritamente delimitados por:
 - **Formulação Matemática:**
-  $$k \in \left\{0, 1, 2, \dots, (W - D)\right\}$$
+  $$k \in \{0, 1, 2, \dots, W - D\}$$
   $$N_{janelas} = W - D + 1$$
   $$H_{\text{inicio}}(k) = (H_{\text{cur}} + k) \pmod{24}$$
 
@@ -484,7 +484,7 @@ flowchart LR
   $$E(k) = \sum_{i=0}^{D-1} P \cdot I[(H_{\text{inicio}}(k) + i) \pmod{24}]$$
   $$C(k) = \sum_{i=0}^{D-1} P \cdot T[(H_{\text{inicio}}(k) + i) \pmod{24}]$$
   $$I_{med}(k) = \frac{1}{D} \sum_{i=0}^{D-1} I[(H_{\text{inicio}}(k) + i) \pmod{24}]$$
-  Onde $I[h]$ é a intensidade em $\text{gCO}_2\text{eq/kWh}$, $T[h]$ é a tarifa em $\text{R\$/kWh}$ e $P$ é a potência em $\text{kW}$.
+  Onde $I[h]$ é a intensidade em gCO2eq/kWh, $T[h]$ é a tarifa em R\$ / kWh e $P$ é a potência em $\text{kW}$.
 
   **Hierarquia de Minimização:**
   Uma janela candidata $k_A$ é estritamente superior a $k_B$ ($k_A \prec k_B$) se, e somente se:
@@ -527,7 +527,7 @@ flowchart LR
 | **RF-API-01** | Endpoint de Saúde `GET /` | N/A | CDU03 | Teste de integração de rota |
 | **RF-API-02** | Endpoint Telemetria `GET /api/grid-telemetry` | N/A | CDU02 | Teste de integração de rota |
 | **RF-API-03** | Endpoint Agendador `POST /api/schedule` | Todas | CDU01 | Teste de ponta a ponta com carga real |
-| **RNF-PERF-01**| Latência do Solver $< 5\text{ms}$ | RN-MAT-02 | CDU01 | Benchmark de tempo de execução |
+| **RNF-PERF-01**| Latência do Solver < 5ms | RN-MAT-02 | CDU01 | Benchmark de tempo de execução |
 | **RNF-ARCH-01**| Tipagem Moderna PEP 585 | N/A | Todos | Análise estática de código e inspeção |
 | **RNF-ARCH-02**| Validação Pydantic V2 | RN-VAL-01 | CDU01 | Teste unitário `test_invalid_deadline_smaller_than_duration` |
 | **RNF-PREC-01**| Precisão Numérica e Arredondamento | RN-MAT-04 | CDU01 | Asserções numéricas `assertAlmostEqual` |
