@@ -55,7 +55,7 @@ def _evaluate_window(
         telemetry = telemetry_map.get(slot_hour, {
             "hour": slot_hour,
             "carbon_intensity_g_kwh": 0.0,
-            "primary_source": "Unknown",
+            "primary_source": "Desconhecida",
             "tariff_brl_kwh": 0.0,
         })
 
@@ -156,11 +156,11 @@ def optimize_schedule(
         cost_saved_percent=cost_saved_percent,
     )
 
-    # 4. Geração da Mensagem de Recomendação
+    # 4. Geração da Mensagem de Recomendação em Português
     if best_metrics.delay_hours == 0 or (carbon_saved_g == 0.0 and cost_saved_brl == 0.0):
         recommendation_summary = (
-            f"Execute task '{request.task_name}' immediately at {best_metrics.start_hour:02d}:00. "
-            "The current window is already the most carbon-efficient schedule."
+            f"Execute a tarefa '{request.task_name}' imediatamente às {best_metrics.start_hour:02d}:00. "
+            "A janela atual já é a opção mais eficiente em carbono."
         )
     else:
         dominant_sources = list(
@@ -168,11 +168,11 @@ def optimize_schedule(
         )
         sources_str = ", ".join(dominant_sources)
         recommendation_summary = (
-            f"Shift task '{request.task_name}' by {best_metrics.delay_hours}h to start at "
-            f"{best_metrics.start_hour:02d}:00 (finishes at {best_metrics.end_hour:02d}:00). "
-            f"This avoids peak grid carbon, cutting emissions by {carbon_saved_percent:.1f}% "
-            f"({carbon_saved_g:.1f}g CO2eq) and cost by {cost_saved_percent:.1f}% (R$ {cost_saved_brl:.2f}) "
-            f"leveraging {sources_str}."
+            f"Desloque a tarefa '{request.task_name}' em {best_metrics.delay_hours}h para iniciar às "
+            f"{best_metrics.start_hour:02d}:00 (término às {best_metrics.end_hour:02d}:00). "
+            f"Isso evita o horário de pico de carbono, reduzindo emissões em {carbon_saved_percent:.1f}% "
+            f"({carbon_saved_g:.1f}g CO2eq) e custos em {cost_saved_percent:.1f}% (R$ {cost_saved_brl:.2f}) "
+            f"aproveitando a geração por {sources_str}."
         )
 
     total_energy_kwh = round(request.duration_hours * request.estimated_power_kw, 2)
