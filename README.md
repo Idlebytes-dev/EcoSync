@@ -2,7 +2,18 @@
 
 **Motor de Agendamento Inteligente de Cargas de Trabalho Consciente de Carbono e Custos**
 
-O **EcoOps** é uma API de *Green Computing* desenvolvida em **FastAPI** e **Pydantic V2** que realiza o deslocamento temporal (*load shifting*) de tarefas computacionais pesadas (como treinamento de modelos de IA, pipelines de dados ETL e renderização) para os horários de menor intensidade de carbono e menor tarifa elétrica da rede.
+O **EcoOps** é uma plataforma de *Green Computing* desenvolvida em **FastAPI** e **Pydantic V2**, com foco na gestão e operação energética que prevê a geração diária de usinas renováveis e antecipa eventos de *curtailment* (cortes de geração). A partir dessas previsões, o sistema conecta usinas e clientes em tempo real, facilita a compra emergencial de energia para reposição de déficit, agenda operações industriais nas melhores janelas de disponibilidade limpa e gera indicadores consolidados de impacto **ESG**.
+
+---
+
+## 🚀 Principais Funcionalidades
+
+- **Previsão de geração diária e curtailment:** estima o volume de energia renovável ao longo do dia e identifica antecipadamente janelas de corte ou restrição de escoamento.
+- **Previsão de custo financeiro:** faz o cálculo do impacto financeiro mínimo esperado dos eventos de corte para apoiar decisões rápidas de operação.
+- **Sugestão de usinas para reposição de déficit:** recomenda usinas disponíveis e seus respectivos custos para compra emergencial de energia quando há déficit causado por *curtailment*.
+- **Agendamento inteligente de tarefas:** programa as cargas de trabalho e operações dos clientes para os horários de menor tarifa e menor intensidade de carbono.
+- **Monitoramento operacional (Workspace & Dashboard):** fornece visão em tempo real da geração, risco de corte, disponibilidade de usinas e execução das tarefas.
+- **Relatórios ESG:** consolida métricas de economia financeira, aproveitamento de energia limpa e redução de emissões de carbono.
 
 ---
 
