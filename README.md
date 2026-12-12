@@ -70,3 +70,6 @@ uvicorn backend.main:app --reload --port 8000
 O serviço estará disponível em:
 * 🌐 **API Base:** `http://localhost:8000`
 * 📑 **Documentação Interativa (Swagger UI):** `http://localhost:8000/docs`
+
+Veja o protótipo no Figma:
+* **Figma:** https://www.figma.com/design/WWiMkjtMVacWhUQm3kiyvW/EcoOps?node-id=0-1&t=oLtextxNakIdgYiC-1
