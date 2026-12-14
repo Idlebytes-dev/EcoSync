@@ -35,7 +35,6 @@ def _normalize_telemetry(
             }
     return telemetry_map
 
-
 def _evaluate_window(
     start_offset: int,
     request: ScheduleRequest,

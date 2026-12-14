@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EcoOps - Painel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Dots&family=Montserrat:wght@400;500;600;700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+
+:root{
+  --nevoa:#F0FFF8; --branco:#FFFFFF; --floresta:#06291D; --carbono:#0B1411; --neon:#31F79F;
+  --musgo:#0F7A4F; --menta:#C9FCE3; --solar:#FFC53D; --solar-d:#8A5A00;
+  --line:#CDEFDD; --line2:#E3F6EC; --txt:#0B1411; --txt2:#3D5248; --mute:#5E7A6D;
+  --r:16px; --sh:0 1px 2px rgba(6,41,29,.05),0 8px 24px rgba(6,41,29,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--nevoa);color:var(--txt);font:15px/1.5 Lato,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{margin:0}
+.mf{font-family:Montserrat,system-ui,sans-serif}
+.code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- top bar ---------- */
+.topbar{position:sticky;top:0;z-index:30;background:var(--branco);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:22px;padding:0 24px;height:66px}
+.brand{display:flex;align-items:center;gap:12px;flex:none}
+.badge{width:40px;height:40px;border-radius:12px;background:var(--floresta);display:grid;place-items:center;color:var(--neon)}
+.badge svg{width:26px;height:13px}
+.brand .word{width:118px;height:15px;color:var(--carbono)}
+.tabs{display:flex;align-self:stretch;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}
+.tabs::-webkit-scrollbar{display:none}
+.tab{all:unset;cursor:pointer;display:flex;align-items:center;gap:8px;padding:0 14px;font:600 14px Montserrat,sans-serif;color:var(--txt2);white-space:nowrap;border-bottom:3px solid transparent;margin-bottom:-1px}
+.tab:hover{color:var(--carbono)}
+.tab.on{color:var(--musgo);border-bottom-color:var(--neon)}
+.tab .i{width:17px;height:17px}
+.status{flex:none;display:flex;align-items:center;gap:8px}
+.conn{all:unset;cursor:pointer;display:flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;border:1px solid var(--line);font:600 13px Montserrat,sans-serif;background:var(--nevoa)}
+.conn:hover{border-color:var(--floresta)}
+.dot{width:9px;height:9px;border-radius:50%;background:#9AB3A7;flex:none}
+.dot.on{background:var(--neon);box-shadow:0 0 0 4px rgba(49,247,159,.22)}
+.dot.demo{background:var(--solar);box-shadow:0 0 0 4px rgba(255,197,61,.22)}
+
+/* ---------- page ---------- */
+main{max-width:1440px;margin:0 auto;padding:26px 24px 64px;position:relative;z-index:1}
+.phead{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-bottom:22px}
+.eyebrow{font:700 12px Montserrat,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--musgo)}
+.phead h1{font-family:'Zen Dots',Montserrat,sans-serif;font-weight:400;font-size:clamp(22px,2.6vw,32px);line-height:1.2;margin-top:6px;color:var(--floresta)}
+.phead p{margin:6px 0 0;color:var(--txt2);max-width:640px}
+.clock{display:flex;align-items:center;gap:6px;background:var(--branco);border:1px solid var(--line);border-radius:999px;padding:5px;box-shadow:var(--sh)}
+.clock .t{padding:0 8px;min-width:124px;text-align:center}
+.clock .t small{display:block;font:600 10.5px Montserrat,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.clock .t b{font:700 14px Montserrat,sans-serif}
+.ib{all:unset;box-sizing:border-box;cursor:pointer;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);background:var(--nevoa);font:700 16px Montserrat,sans-serif}
+.ib:hover{border-color:var(--floresta)}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:var(--branco);font:600 13.5px Montserrat,sans-serif;white-space:nowrap}
+.btn:hover{border-color:var(--floresta)}
+.btn.dark{background:var(--floresta);border-color:var(--floresta);color:var(--branco)}
+.btn.neon{background:var(--neon);border-color:var(--neon);color:var(--floresta);font-weight:700}
+.btn.neon:hover{background:#5BFAB5}
+.btn.sm{padding:6px 12px;font-size:12.5px}
+.btn.wide{width:100%;padding:13px}
+.btn[disabled]{opacity:.5;pointer-events:none}
+.view{display:none}
+.view.on{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+.card{background:var(--branco);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);min-width:0}
+.pad{padding:20px}
+.hd{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.hd h3{font:700 16px Montserrat,sans-serif}
+.hd .sub{font-size:13px;color:var(--mute);margin-top:2px}
+.chip{display:inline-flex;align-items:center;gap:6px;font:700 11px Montserrat,sans-serif;letter-spacing:.04em;padding:4px 9px;border-radius:8px;background:var(--floresta);color:var(--branco);white-space:nowrap}
+.chip.neon{background:var(--neon);color:var(--floresta)}
+.chip.menta{background:var(--menta);color:var(--floresta)}
+.chip.solar{background:var(--solar);color:var(--carbono)}
+.chip.ghost{background:transparent;border:1px solid var(--line);color:var(--txt2)}
+.sp{height:18px}
+.note{font-size:12.5px;color:var(--mute);line-height:1.55;margin:12px 0 0}
+.note b{color:var(--txt2)}
+
+/* ---------- workspace ---------- */
+.ws{display:grid;grid-template-columns:350px minmax(0,1fr);gap:18px;align-items:start}
+.ws>*{min-width:0}
+.panel{position:sticky;top:84px}
+.presetbox{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:18px}
+.presetbox .pbar{display:flex;justify-content:space-between;align-items:center;background:var(--menta);padding:9px 12px;font:700 12.5px Montserrat,sans-serif;color:var(--floresta)}
+.presetbox .list{display:flex;flex-wrap:wrap;gap:6px;padding:12px}
+.preset{all:unset;cursor:pointer;padding:6px 11px;border-radius:999px;border:1px solid var(--line);font:600 12.5px Montserrat,sans-serif;background:var(--branco)}
+.preset:hover{border-color:var(--floresta)}
+.preset.on{background:var(--floresta);color:var(--branco);border-color:var(--floresta)}
+.steps-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.steps-h b{font:700 14px Montserrat,sans-serif}
+.steps-h span{font:600 12px Montserrat,sans-serif;color:var(--musgo)}
+.stage{position:relative;padding-left:22px;margin-bottom:12px}
+.stage::before{content:"";position:absolute;left:5px;top:8px;bottom:-14px;border-left:1.5px dashed var(--line)}
+.stage:last-of-type::before{display:none}
+.stage::after{content:"";position:absolute;left:0;top:4px;width:11px;height:11px;border-radius:50%;background:var(--branco);border:2px solid var(--musgo)}
+.stage .box{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--nevoa)}
+.stage .lab{display:flex;justify-content:space-between;font:700 12.5px Montserrat,sans-serif;margin-bottom:8px}
+.stage .lab em{font-style:normal;font-weight:600;color:var(--musgo)}
+.stage .lab em.req{color:#B4431B}
+.fld{display:block}
+.fld+.fld{margin-top:8px}
+.fld small{display:block;font:600 11.5px Montserrat,sans-serif;color:var(--mute);margin-bottom:4px}
+.fld input,.fld select{width:100%;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:var(--branco);outline:none;font-size:14.5px}
+.fld input:focus,.fld select:focus{border-color:var(--floresta);box-shadow:0 0 0 3px rgba(49,247,159,.3)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.two .fld+.fld{margin-top:0}
+.err{color:#B4431B;font:600 13px Montserrat,sans-serif;margin:0 0 10px}
+.res{margin-top:16px;border-radius:14px;background:var(--floresta);color:#DDF5E8;padding:16px;position:relative;overflow:hidden}
+.res .k{font:700 26px Montserrat,sans-serif;color:var(--neon);line-height:1.15;margin:6px 0 4px}
+.res p{margin:0;font-size:13.5px;color:#BFE9D4}
+.res .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0;border-top:1px solid rgba(255,255,255,.14);padding-top:12px}
+.res .row b{display:block;font:700 18px Montserrat,sans-serif;color:var(--branco)}
+.res .row span{font-size:12px;color:#9FD9BD}
+.res .acts{display:flex;gap:8px;flex-wrap:wrap}
+.res .btn{border-color:rgba(255,255,255,.25);background:transparent;color:var(--branco)}
+.res .btn.neon{background:var(--neon);color:var(--floresta);border-color:var(--neon)}
+.res .inf{position:absolute;right:-30px;top:-10px;width:120px;height:60px;color:var(--neon);opacity:.1}
+
+/* KPI strip */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.kpi{padding:18px 20px;min-width:0}
+.kpi+.kpi{border-left:1px solid var(--line)}
+.kpi .l{display:flex;align-items:center;gap:8px;font:700 12.5px Montserrat,sans-serif;color:var(--musgo)}
+.kpi .l .i{width:17px;height:17px}
+.kpi .v{font:700 30px Montserrat,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:10px 0 4px;color:var(--carbono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .v small{font-size:15px;font-weight:600;margin-left:3px}
+.kpi p{margin:0;font-size:13px;color:var(--mute)}
+.kpi.hero{background:var(--floresta);border-radius:var(--r) 0 0 var(--r)}
+.kpi.hero .l{color:var(--neon)}
+.kpi.hero .v{color:var(--neon)}
+.kpi.hero p{color:#BFE9D4}
+
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--nevoa)}
+.seg button{all:unset;cursor:pointer;padding:5px 12px;border-radius:999px;font:600 12.5px Montserrat,sans-serif;color:var(--txt2)}
+.seg button.on{background:var(--floresta);color:var(--branco)}
+.seg button[disabled]{opacity:.45;cursor:not-allowed}
+
+.chartwrap{overflow-x:auto;margin:0 -4px;padding:0 4px}
+.chartwrap svg{display:block;width:100%;min-width:620px;height:auto}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--txt2);margin-top:10px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-2px}
+
+/* kanban */
+.kanban{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.col{min-width:0}
+.colh{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--branco);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px;font:700 13.5px Montserrat,sans-serif}
+.colh .sq{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:8px}
+.colh .n{font-size:12px;color:var(--mute);font-weight:600}
+.jobs{display:flex;flex-direction:column;gap:10px}
+.job{background:var(--branco);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:var(--sh)}
+.job .top{display:flex;gap:10px;align-items:center}
+.job .av{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font:700 12px Montserrat,sans-serif;flex:none}
+.job b{font:700 14px Montserrat,sans-serif;display:block;line-height:1.25}
+.job .w{font-size:12.5px;color:var(--mute)}
+.job .m{display:flex;gap:14px;margin-top:10px;font:700 15px Montserrat,sans-serif}
+.job .m span{display:block;font:600 11px Montserrat,sans-serif;color:var(--mute)}
+.job .m .g{color:var(--musgo)}
+.job .ft{display:flex;align-items:center;gap:6px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line2);flex-wrap:wrap}
+.bar{height:5px;border-radius:9px;background:var(--menta);overflow:hidden;margin-top:10px}
+.bar span{display:block;height:100%;background:var(--musgo);border-radius:9px}
+.empty{font-size:13px;color:var(--mute);padding:16px;border:1.5px dashed var(--line);border-radius:14px;text-align:center}
+
+/* previsão */
+.causes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.cause .rk{font:700 12px Montserrat,sans-serif;color:var(--mute)}
+.cause .t{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:6px 0 8px}
+.cause h3{font:700 16px Montserrat,sans-serif}
+.cause .pct{font:700 28px Montserrat,sans-serif}
+.cause p{margin:0 0 6px;font-size:13.5px;color:var(--txt2)}
+.cause .act{color:var(--musgo);font-weight:700}
+.sw{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:8px;vertical-align:-1px}
+.callout{display:flex;gap:16px;align-items:center;background:var(--floresta);color:#DDF5E8;border-radius:var(--r);padding:18px 22px}
+.callout .big{font:700 40px Montserrat,sans-serif;color:var(--solar);line-height:1}
+.callout p{margin:0;font-size:14.5px}
+.callout small{display:block;color:#8FCBAE;font-size:12px;margin-top:4px}
+
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;font:700 11.5px Montserrat,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px;border-bottom:1px solid var(--line2);white-space:nowrap}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.tw{overflow-x:auto}
+
+/* relatórios */
+.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.g21{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:14px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.mcard{padding:18px 20px}
+.mcard .v{font:700 30px Montserrat,sans-serif;line-height:1.1;margin:10px 0 4px}
+.mcard .v small{font-size:15px;font-weight:600;margin-left:3px}
+.mcard p{margin:0;font-size:13px;color:var(--mute)}
+.mcard.dark{background:var(--floresta);border-color:var(--floresta);color:#DDF5E8}
+.mcard.dark .v{color:var(--neon)}
+.mcard.dark p{color:#BFE9D4}
+.gauge{height:10px;border-radius:9px;background:rgba(255,255,255,.14);overflow:hidden;margin:12px 0 8px}
+.gauge span{display:block;height:100%;background:var(--neon);border-radius:9px}
+.hb{display:grid;grid-template-columns:minmax(110px,200px) 1fr;gap:8px 14px;align-items:center;font-size:13px}
+.hb .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--txt2)}
+.hb .tr{display:flex;flex-direction:column;gap:3px}
+.hb .b{height:9px;border-radius:9px}
+.mix{display:flex;height:20px;border-radius:9px;overflow:hidden;margin:8px 0 10px}
+.mix span{display:block;height:100%}
+.li{display:flex;justify-content:space-between;font-size:13.5px;padding:6px 0;border-bottom:1px solid var(--line2)}
+
+/* integração */
+.ep{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line2);font-size:13.5px;flex-wrap:wrap}
+.ep code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+.ep .d{margin-left:auto;color:var(--mute);font-size:12.5px}
+.mth{font:700 11px Montserrat,sans-serif;padding:2px 7px;border-radius:6px}
+.mth.get{background:var(--menta);color:var(--musgo)}.mth.post{background:var(--floresta);color:var(--neon)}
+pre{margin:12px 0 0;background:var(--carbono);color:#CFEBDD;border-radius:12px;padding:14px 16px;font:12.5px/1.6 ui-monospace,Menlo,Consolas,monospace;overflow:auto;max-height:320px;white-space:pre}
+pre .c{color:#6FA58C}pre .s{color:var(--neon)}
+.log{background:var(--carbono);border-radius:12px;padding:12px 14px;font:12px/1.7 ui-monospace,Menlo,Consolas,monospace;color:#CFEBDD;max-height:260px;overflow:auto}
+.log .ok{color:var(--neon)}.log .bad{color:#FF9C7A}.log .dim{color:#6FA58C}
+details{border-top:1px solid rgba(255,255,255,.14);margin-top:12px;padding-top:10px}
+details summary{cursor:pointer;font:700 13px Montserrat,sans-serif;color:var(--branco)}
+details .tw table{color:#DDF5E8;font-size:12.5px}
+details .tw th{color:#9FD9BD;border-color:rgba(255,255,255,.14)}
+details .tw td{border-color:rgba(255,255,255,.08)}
+.drawer details{border-color:var(--line)}
+.drawer details summary{color:var(--carbono)}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--floresta);color:#fff;padding:12px 18px;border-radius:999px;font:600 14px Montserrat,sans-serif;opacity:0;transition:.25s;z-index:60;display:flex;gap:10px;align-items:center;box-shadow:0 10px 30px rgba(6,41,29,.3);max-width:92vw;pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.toast i{width:8px;height:8px;border-radius:50%;background:var(--neon);flex:none}
+dialog{border:0;border-radius:20px;padding:24px;max-width:460px;width:92vw;background:var(--branco);color:var(--txt)}
+dialog::backdrop{background:rgba(6,41,29,.5)}
+.trilhas{position:fixed;right:-40px;bottom:-40px;width:260px;height:260px;pointer-events:none;opacity:.5;z-index:0}
+
+
+/* ---------- uma tela só: sem contêineres, fundo branco ---------- */
+body{background:#FFFFFF}
+.card{background:transparent;border:0;box-shadow:none;border-radius:0}
+.pad{padding:22px 0}
+.ws{gap:32px}
+.panel{border-right:1px solid var(--line);padding:0 28px 0 0;top:90px}
+.ws>div>.card+.sp{height:0}
+.kanban{border-top:1px solid var(--line);padding-top:22px;gap:28px}
+.colh{background:transparent;border:0;border-bottom:2px solid var(--floresta);border-radius:0;padding:0 0 10px}
+.jobs{gap:0}
+.job{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;padding:14px 0}
+.job .ft{border-top:0;padding-top:0;margin-top:10px}
+.empty{border:0;padding:16px 0;text-align:left}
+.presetbox{border:0;border-radius:0;overflow:visible;margin-bottom:20px}
+.presetbox .pbar{background:transparent;padding:0 0 8px;color:var(--musgo)}
+.presetbox .list{padding:0}
+.stage .box{border:0;background:transparent;padding:0 0 6px;border-radius:0}
+.kpi.hero{background:transparent;border-radius:0}
+.kpi.hero .l{color:var(--musgo)}
+.kpi.hero .v{color:var(--musgo)}
+.kpi.hero p{color:var(--mute)}
+.kpis .kpi:first-child{padding-left:0}
+.res{background:transparent;color:var(--txt);border-top:1px solid var(--line);border-radius:0;padding:20px 0 0;margin-top:22px}
+.res .k{color:var(--musgo)}
+.res p{color:var(--txt2)}
+.res .row{border-top:1px solid var(--line)}
+.res .row b{color:var(--carbono)}
+.res .row span{color:var(--mute)}
+.res .btn{border-color:var(--line);color:var(--carbono)}
+.res .inf{display:none}
+.res .src-note{color:var(--mute)!important}
+details{border-top:1px solid var(--line)}
+details summary{color:var(--carbono)}
+details .tw table{color:var(--txt)}
+details .tw th{color:var(--mute);border-color:var(--line)}
+details .tw td{border-color:var(--line2)}
+.callout{background:transparent;color:var(--txt);border-top:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0;padding:22px 0}
+.callout .big{color:var(--musgo)}
+.callout p{color:var(--txt2)}
+.callout p b{color:var(--carbono)!important}
+.callout small{color:var(--mute)}
+.causes{gap:0;border-top:1px solid var(--line)}
+.causes .cause{padding:22px 24px}
+.causes .cause:first-child{padding-left:0}
+.causes .cause+.cause{border-left:1px solid var(--line)}
+.g4{gap:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.mcard{padding:20px 22px}
+.g4 .mcard:first-child{padding-left:0}
+.g4 .mcard+.mcard{border-left:1px solid var(--line)}
+.mcard.dark{background:transparent;color:var(--txt)}
+.mcard.dark .v{color:var(--musgo)}
+.mcard.dark p{color:var(--mute)}
+.gauge{background:var(--menta)}
+.gauge span{background:var(--musgo)}
+.g21,.g2{gap:40px}
+.g21>.card+.card,.g2>.card+.card{border-left:1px solid var(--line);padding-left:40px}
+.clock{box-shadow:none}
+.trilhas{display:none}
+.sp{height:6px}
+/* ---------- responsivo ---------- */
+@media (max-width:1180px){
+  .ws{grid-template-columns:1fr}
+  .panel{position:static}
+  .g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .g21{grid-template-columns:1fr}
+}
+@media (max-width:900px){
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kpi:nth-child(3){border-left:0}
+  .kpi:nth-child(n+3){border-top:1px solid var(--line)}
+  .kpi.hero{border-radius:var(--r) 0 0 0}
+  .kanban,.causes,.g2{grid-template-columns:1fr}
+  .kanban{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin:0 -16px;padding:0 16px 6px}
+  .kanban .col{flex:0 0 84%;scroll-snap-align:start}
+}
+@media (max-width:760px){
+  .topbar{flex-wrap:wrap;height:auto;padding:10px 14px 0;gap:10px}
+  .brand .word{width:100px}
+  .status{margin-left:auto}
+  .conn .lbl{display:none}
+  .tabs{order:3;flex:0 0 100%;margin:0 -14px;padding:0 6px}
+  .tab{padding:10px 12px;font-size:13.5px}
+  main{padding:18px 16px 56px}
+  .clock{width:100%;justify-content:space-between}
+  .kpi .v{font-size:24px}
+  .callout{flex-direction:column;align-items:flex-start}
+  .trilhas{display:none}
+}
+@media (max-width:480px){
+  .g4{grid-template-columns:1fr}
+  .kpi{padding:14px}
+  .kpi .v{font-size:21px;white-space:normal}
+  .hb{grid-template-columns:1fr}
+}
+
+@media (max-width:1180px){
+  .panel{border-right:0;border-bottom:1px solid var(--line);padding:0 0 24px}
+  .g21>.card+.card{border-left:0;padding-left:0;border-top:1px solid var(--line)}
+  .g4 .mcard:nth-child(3){padding-left:0;border-left:0}
+  .g4 .mcard:nth-child(n+3){border-top:1px solid var(--line)}
+}
+@media (max-width:900px){
+  .causes .cause{padding:20px 0}
+  .causes .cause+.cause{border-left:0;border-top:1px solid var(--line)}
+  .g2>.card+.card{border-left:0;padding-left:0;border-top:1px solid var(--line)}
+  .kpis .kpi:nth-child(3){padding-left:0}
+  .kanban{border-top:0;padding-top:6px}
+  .kanban .col{flex:0 0 82%}
+}
+@media (max-width:480px){
+  .g4 .mcard{padding-left:0;border-left:0!important;border-top:1px solid var(--line)}
+  .g4 .mcard:first-child{border-top:0}
+}
+@media print{
+  .topbar,.clock,.noprint,.trilhas{display:none!important}
+  body{background:#fff} main{padding:0}
+  .view{display:none!important} .view.on{display:block!important}
+  .card{break-inside:avoid;box-shadow:none}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="lg" viewBox="32 31 4016 485"><path fill="currentColor" fill-rule="evenodd" d="M1783.3,509.0C1787.3,508.4 1793.4,507.3 1797.0,506.5C1800.6,505.8 1807.3,504.9 1811.9,504.6C1817.7,504.2 1821.6,503.4 1824.4,501.9C1826.6,500.8 1831.1,499.4 1834.4,498.9C1837.8,498.4 1841.8,497.0 1843.3,495.9C1844.8,494.8 1847.9,493.2 1850.2,492.4C1852.5,491.6 1855.1,490.3 1856.0,489.5C1856.9,488.7 1859.4,487.4 1861.6,486.7C1867.2,484.7 1880.5,475.7 1884.0,471.7C1884.8,470.7 1887.1,469.0 1889.1,468.0C1894.3,465.3 1904.1,457.3 1914.0,447.6C1918.7,443.1 1923.6,438.6 1925.0,437.7C1926.4,436.7 1940.9,423.1 1957.3,407.2C1973.7,391.4 1992.1,373.7 1998.2,367.9C2006.7,359.7 2009.1,356.9 2008.4,355.8C2007.9,354.9 1997.7,344.3 1985.8,332.1C1968.9,314.9 1963.6,310.0 1961.6,310.0C1958.8,310.0 1957.4,311.2 1920.1,347.5C1906.5,360.7 1892.3,374.2 1888.5,377.5C1884.7,380.8 1876.5,388.3 1870.3,394.2C1864.0,400.2 1857.2,405.9 1855.1,406.9C1853.0,408.0 1848.3,411.4 1844.5,414.4C1840.8,417.5 1837.2,420.0 1836.5,420.0C1835.9,420.0 1833.3,421.3 1830.9,423.0C1828.5,424.6 1825.8,426.0 1824.9,426.0C1824.0,426.0 1821.3,427.3 1818.9,429.0C1816.5,430.6 1813.8,432.0 1813.0,432.0C1812.2,432.0 1809.3,433.2 1806.6,434.6C1803.4,436.3 1799.3,437.4 1794.1,437.9C1789.2,438.4 1784.9,439.6 1782.0,441.1C1777.7,443.4 1776.6,443.5 1752.7,443.8C1726.7,444.2 1717.7,443.4 1711.1,440.1C1709.0,439.0 1704.4,438.1 1699.9,437.8C1694.2,437.4 1691.5,436.8 1689.2,435.1C1687.5,433.9 1684.3,432.3 1682.0,431.5C1679.7,430.7 1676.7,429.2 1675.2,428.2C1673.7,427.1 1671.4,426.0 1670.0,425.7C1668.6,425.3 1664.6,423.0 1661.0,420.5C1657.4,418.1 1653.2,415.2 1651.6,414.3C1647.6,411.8 1637.4,403.6 1631.6,398.1C1621.3,388.3 1596.0,354.1 1596.0,349.9C1596.0,349.1 1594.6,346.2 1593.0,343.5C1591.4,340.8 1590.0,337.4 1590.0,336.1C1590.0,334.7 1588.8,331.9 1587.4,329.8C1585.4,327.0 1584.5,324.1 1584.0,318.8C1583.6,314.8 1582.2,309.3 1581.0,306.5C1576.5,296.6 1577.0,250.7 1581.7,241.6C1582.6,239.9 1583.7,234.7 1584.1,230.1C1584.7,223.9 1585.4,220.9 1587.0,218.8C1588.2,217.2 1589.5,213.7 1589.9,211.0C1590.4,208.1 1591.7,204.9 1593.3,203.0C1594.8,201.3 1596.0,198.8 1596.0,197.5C1596.0,196.1 1597.3,193.6 1598.8,191.8C1600.4,190.0 1603.3,185.5 1605.3,181.9C1607.4,178.3 1609.9,174.5 1611.1,173.4C1612.3,172.4 1614.0,169.9 1615.0,168.0C1617.2,163.8 1639.3,141.4 1643.4,139.3C1645.0,138.5 1649.2,135.4 1652.8,132.4C1656.4,129.5 1660.5,126.8 1662.0,126.5C1663.5,126.2 1665.6,125.0 1666.6,123.8C1667.7,122.7 1670.8,120.7 1673.5,119.4C1676.2,118.0 1679.6,116.3 1681.0,115.5C1682.4,114.7 1684.6,114.0 1685.9,114.0C1687.3,114.0 1690.1,112.8 1692.2,111.4C1695.2,109.3 1697.8,108.5 1704.3,107.9C1708.8,107.5 1715.5,106.2 1719.2,105.1C1729.2,102.2 1755.9,102.2 1766.8,105.2C1771.2,106.4 1779.6,107.6 1786.5,107.9C1797.0,108.5 1799.1,108.9 1803.1,111.3C1805.7,112.9 1809.2,114.0 1811.2,114.0C1817.9,114.0 1828.9,121.4 1848.6,139.3C1852.8,143.0 1856.5,146.0 1857.0,146.0C1857.5,146.0 1870.2,158.0 1885.2,172.6C1900.2,187.2 1914.5,200.8 1917.0,202.8C1919.5,204.8 1929.4,214.1 1939.2,223.4C1948.9,232.8 1961.9,245.2 1968.1,251.0C1974.3,256.8 2015.4,297.3 2059.4,341.1C2103.5,384.8 2143.3,423.8 2148.0,427.7C2152.7,431.6 2157.8,436.2 2159.5,438.0C2161.2,439.8 2164.1,442.3 2166.1,443.6C2168.2,444.8 2173.5,449.4 2178.0,453.7C2182.5,457.9 2187.3,462.2 2188.8,463.1C2190.3,464.0 2193.2,466.4 2195.4,468.4C2197.5,470.4 2200.9,472.9 2203.0,474.0C2205.1,475.1 2207.1,476.4 2207.5,476.9C2208.2,478.2 2216.1,483.5 2220.3,485.6C2222.1,486.5 2224.6,488.2 2226.0,489.5C2227.4,490.7 2229.8,492.1 2231.5,492.4C2233.2,492.8 2236.1,494.2 2238.0,495.5C2239.9,496.8 2243.1,498.1 2245.0,498.5C2246.9,498.9 2250.3,500.3 2252.6,501.6C2255.5,503.3 2258.8,504.2 2264.6,504.6C2268.9,504.9 2274.5,505.8 2277.0,506.5C2291.3,510.6 2377.3,511.5 2388.5,507.6C2391.2,506.7 2397.4,505.5 2402.1,505.0C2407.9,504.3 2412.1,503.3 2415.1,501.6C2417.5,500.3 2421.1,498.9 2423.1,498.6C2425.2,498.2 2427.9,497.0 2429.3,496.0C2430.7,494.9 2433.8,493.3 2436.1,492.5C2438.5,491.6 2441.1,490.3 2442.0,489.5C2442.9,488.7 2445.5,487.4 2447.9,486.5C2450.2,485.7 2453.3,484.1 2454.8,482.9C2456.3,481.8 2460.4,479.0 2464.0,476.8C2467.6,474.5 2473.0,470.6 2476.0,468.0C2479.0,465.5 2482.6,462.6 2483.9,461.7C2489.4,458.0 2512.4,435.4 2515.4,430.6C2517.2,427.8 2520.0,424.4 2521.5,423.0C2523.8,420.8 2526.0,417.8 2534.3,405.0C2535.2,403.6 2537.2,400.7 2538.8,398.5C2543.0,392.5 2557.0,363.8 2557.0,361.2C2557.0,359.9 2558.1,356.9 2559.5,354.5C2560.9,352.1 2562.5,347.4 2563.1,344.0C2563.6,340.6 2565.0,336.0 2566.1,333.8C2567.2,331.7 2568.3,326.9 2568.7,323.2C2569.0,319.5 2570.3,312.0 2571.6,306.5C2575.1,291.7 2575.1,260.8 2571.6,245.2C2570.3,239.3 2568.9,231.1 2568.5,227.0C2568.1,222.9 2566.8,217.0 2565.5,214.0C2564.3,211.0 2562.7,206.1 2562.1,203.2C2561.5,200.3 2560.4,196.9 2559.6,195.7C2558.8,194.5 2557.5,190.9 2556.6,187.7C2555.8,184.4 2554.4,181.0 2553.6,180.1C2552.7,179.2 2551.4,176.4 2550.5,174.0C2549.6,171.6 2548.3,168.9 2547.5,168.0C2546.7,167.1 2545.4,164.4 2544.5,162.0C2543.6,159.6 2542.3,156.9 2541.6,156.0C2540.8,155.2 2539.3,152.6 2538.1,150.3C2529.7,133.6 2499.6,99.3 2481.1,85.3C2462.6,71.3 2457.1,67.5 2452.6,65.6C2450.6,64.8 2447.7,63.2 2446.2,62.2C2444.7,61.1 2442.4,59.9 2441.0,59.5C2439.6,59.1 2437.4,58.0 2436.0,57.0C2434.6,56.1 2431.9,54.8 2430.0,54.1C2428.1,53.5 2424.9,51.9 2422.9,50.5C2420.9,49.2 2416.7,47.7 2413.5,47.1C2410.3,46.5 2406.6,45.3 2405.3,44.4C2403.9,43.6 2399.6,42.2 2395.7,41.4C2391.8,40.6 2388.1,39.5 2387.5,39.0C2384.1,36.2 2367.0,34.8 2336.0,34.9C2299.6,34.9 2292.5,35.4 2285.0,38.5C2282.0,39.7 2276.6,41.1 2273.0,41.4C2269.1,41.9 2264.9,43.1 2262.5,44.4C2260.3,45.7 2256.2,47.1 2253.5,47.4C2250.8,47.8 2246.9,49.2 2245.0,50.4C2243.1,51.6 2240.0,53.2 2238.2,53.8C2236.4,54.4 2233.7,55.8 2232.2,56.8C2230.7,57.8 2228.1,59.2 2226.3,59.8C2224.5,60.4 2219.4,63.4 2214.9,66.4C2210.4,69.5 2206.3,72.0 2205.7,72.0C2205.2,72.0 2203.1,73.4 2201.1,75.1C2199.1,76.8 2192.6,82.0 2186.5,86.7C2180.4,91.4 2171.4,99.1 2166.5,103.9C2161.6,108.7 2155.9,113.8 2154.0,115.2C2152.1,116.6 2136.4,131.4 2119.3,148.1C2102.1,164.8 2085.1,181.2 2081.5,184.5C2071.5,193.9 2071.4,193.7 2091.2,213.8C2111.2,233.9 2111.5,234.1 2119.5,234.8L2125.9,235.3L2136.7,225.0C2142.6,219.4 2156.7,205.9 2168.0,195.0C2195.2,168.7 2206.8,157.9 2211.1,154.8C2213.1,153.3 2218.8,148.3 2223.9,143.6C2229.0,138.9 2235.7,133.6 2238.7,131.8C2268.7,113.9 2268.6,114.0 2273.7,114.0C2276.1,114.0 2278.8,113.1 2281.3,111.3C2284.7,108.9 2286.5,108.5 2295.8,107.9C2301.7,107.5 2308.8,106.5 2311.5,105.5C2321.7,102.2 2348.5,102.6 2357.0,106.2C2358.4,106.8 2364.5,107.6 2370.5,108.0C2379.9,108.5 2382.1,109.0 2385.5,111.2C2387.9,112.8 2391.6,114.0 2394.9,114.4C2398.2,114.7 2401.7,115.9 2403.9,117.4C2405.9,118.7 2408.6,120.1 2410.0,120.5C2411.4,120.9 2413.2,121.8 2414.0,122.5C2414.8,123.2 2417.1,124.6 2419.0,125.5C2420.9,126.5 2423.9,128.5 2425.6,129.9C2427.4,131.3 2431.2,133.8 2434.1,135.5C2441.3,139.6 2463.7,162.1 2468.6,170.2C2470.7,173.6 2473.3,177.6 2474.5,179.0C2478.4,183.5 2483.0,191.6 2484.4,196.3C2485.1,198.8 2486.7,202.1 2487.9,203.6C2489.0,205.1 2490.0,207.0 2490.0,207.9C2490.0,208.8 2491.4,211.8 2493.0,214.5C2494.6,217.3 2496.0,221.0 2496.0,222.8C2496.0,224.6 2497.2,228.9 2498.6,232.3C2500.5,236.8 2501.5,241.3 2502.1,248.5C2502.5,254.0 2503.3,260.0 2503.9,261.8C2505.4,266.8 2505.5,289.9 2504.0,293.5C2503.3,295.1 2502.4,301.2 2502.0,307.0C2501.5,315.7 2500.9,318.4 2498.8,322.0C2497.4,324.5 2496.0,328.5 2495.7,331.0C2494.9,336.8 2487.1,352.3 2480.5,361.0C2479.1,362.9 2476.0,367.4 2473.8,370.9C2468.3,379.5 2435.3,412.5 2428.1,416.5C2425.2,418.1 2421.4,420.7 2419.6,422.1C2417.9,423.5 2414.5,425.7 2412.0,426.9C2409.5,428.1 2406.4,429.7 2405.0,430.5C2403.6,431.3 2401.4,432.0 2400.1,432.0C2398.7,432.0 2395.9,433.2 2393.8,434.7C2390.8,436.7 2388.2,437.5 2382.2,438.0C2377.1,438.4 2373.0,439.5 2370.0,441.1C2365.5,443.4 2365.3,443.4 2332.5,443.5L2299.5,443.5L2294.5,440.8C2290.7,438.7 2288.2,438.0 2283.9,438.0C2279.2,438.0 2277.7,437.5 2274.5,435.0C2272.4,433.4 2269.7,432.0 2268.4,432.0C2267.2,432.0 2264.8,430.8 2263.1,429.4C2261.4,428.0 2258.4,426.4 2256.5,425.9C2254.6,425.3 2248.2,421.1 2242.4,416.5C2236.6,411.8 2231.4,408.0 2230.8,408.0C2230.2,408.0 2226.5,405.0 2222.6,401.2C2218.7,397.5 2213.7,393.2 2211.5,391.6C2209.3,389.9 2205.2,386.5 2202.5,383.9C2199.8,381.3 2195.1,377.4 2192.2,375.2C2189.4,373.1 2144.7,329.5 2093.0,278.4C1981.0,167.7 1922.4,110.4 1919.0,108.2C1917.6,107.4 1910.2,100.5 1902.5,93.1C1894.8,85.6 1885.8,77.7 1882.5,75.5C1879.2,73.3 1874.9,70.2 1873.0,68.5C1871.1,66.8 1865.7,63.5 1861.0,61.1C1856.3,58.8 1851.4,56.2 1850.0,55.5C1840.3,50.4 1834.7,48.2 1830.1,47.5C1827.1,47.1 1820.7,45.5 1815.8,43.9C1810.9,42.3 1804.7,41.0 1801.9,41.0C1798.9,41.0 1795.4,40.2 1793.0,39.0C1786.7,35.8 1771.1,34.8 1735.0,35.2L1702.5,35.5L1696.9,38.1C1693.9,39.6 1688.7,41.0 1685.4,41.4C1682.2,41.8 1677.7,43.2 1675.5,44.5C1673.3,45.7 1669.5,47.1 1667.0,47.5C1664.5,47.9 1661.3,49.1 1659.8,50.2C1658.3,51.2 1655.6,52.6 1653.8,53.2C1652.0,53.8 1649.3,55.2 1647.8,56.2C1646.3,57.2 1643.6,58.6 1641.8,59.2C1640.0,59.9 1636.5,61.6 1634.1,63.2C1631.6,64.7 1629.2,66.0 1628.7,66.0C1628.2,66.0 1626.2,67.3 1624.3,69.0C1622.5,70.6 1620.5,72.0 1620.0,72.0C1618.6,72.0 1609.1,78.9 1605.0,82.9C1603.1,84.7 1598.3,88.6 1594.5,91.5C1587.1,97.1 1571.5,112.7 1566.5,119.5C1564.9,121.7 1561.3,126.0 1558.5,129.1C1555.8,132.2 1552.0,137.3 1550.1,140.6C1548.2,143.8 1545.6,147.6 1544.4,149.0C1543.2,150.4 1541.7,153.4 1541.1,155.7C1540.4,158.0 1539.5,160.2 1539.0,160.5C1536.6,162.0 1530.6,173.0 1529.4,178.0C1528.7,181.0 1527.0,186.0 1525.6,189.0C1524.2,192.0 1523.0,195.6 1523.0,197.0C1523.0,198.4 1521.9,201.9 1520.5,204.8C1519.1,207.8 1517.8,213.0 1517.4,216.8C1517.0,220.5 1515.6,228.0 1514.3,233.5C1509.7,251.8 1509.9,312.0 1514.6,325.2C1515.4,327.6 1516.6,333.1 1517.2,337.5C1517.8,341.9 1519.0,347.1 1520.0,349.0C1520.9,350.9 1522.2,354.8 1522.9,357.5C1523.6,360.2 1525.2,364.1 1526.5,366.0C1527.7,367.9 1529.1,371.1 1529.4,373.1C1529.8,375.2 1530.8,377.4 1531.6,378.1C1532.5,378.8 1534.3,381.7 1535.6,384.5C1539.8,393.2 1544.8,401.0 1551.4,408.9C1554.8,413.1 1558.3,417.7 1559.0,419.0C1562.8,426.2 1592.7,456.0 1606.7,466.7C1609.9,469.1 1615.9,473.2 1620.0,476.0C1624.1,478.7 1628.7,481.8 1630.2,483.0C1631.7,484.1 1634.8,485.7 1637.2,486.6C1639.5,487.4 1642.4,488.9 1643.5,489.9C1644.6,490.9 1647.0,492.1 1648.8,492.5C1650.6,492.9 1653.3,494.2 1654.8,495.5C1656.3,496.8 1659.5,498.3 1661.9,499.0C1664.2,499.6 1667.9,501.0 1670.1,502.2C1672.2,503.3 1676.9,504.6 1680.4,505.0C1684.0,505.4 1687.4,506.1 1688.1,506.6C1693.0,509.6 1766.2,511.4 1783.3,509.0ZM683.4,468.0C685.5,467.5 687.7,466.5 688.1,465.8C688.6,465.1 689.0,451.2 689.0,434.9C689.0,408.5 688.8,405.1 687.3,403.9C686.0,402.7 645.2,402.4 434.1,401.9C295.7,401.6 180.0,401.1 177.0,400.8C174.0,400.5 167.9,399.7 163.5,399.1C159.1,398.4 150.5,397.4 144.4,396.7C135.2,395.6 132.5,395.0 129.1,392.7C126.9,391.2 124.7,390.0 124.2,390.0C123.2,390.0 115.0,381.5 111.8,377.0C110.4,375.1 108.9,371.5 108.5,369.0C108.1,366.5 106.6,362.0 105.2,359.0C101.4,351.0 100.4,311.6 103.9,308.1L106.0,306.0L392.7,306.0C550.5,306.0 680.9,306.0 682.7,306.0C689.0,306.0 689.0,305.8 689.0,275.0C689.0,249.1 688.9,247.1 687.1,244.9L685.2,242.5L586.3,241.7C532.0,241.3 402.0,240.7 297.4,240.2C135.5,239.6 107.1,239.3 105.6,238.1C104.0,236.8 103.9,234.1 104.2,208.1C104.6,177.8 104.8,176.5 110.5,166.9C113.4,162.0 122.2,156.8 128.9,155.9C132.5,155.5 138.4,154.1 142.0,152.9C151.7,149.6 185.6,149.2 452.8,149.1C683.6,149.0 685.0,149.0 687.0,147.0C688.9,145.1 689.0,143.7 689.0,116.2C689.0,92.9 688.7,87.0 687.6,85.4C686.2,83.5 682.3,83.5 431.3,83.2C172.2,82.9 137.9,83.3 127.0,86.5C124.0,87.4 117.7,88.5 113.1,89.0C106.9,89.6 104.2,90.4 102.6,91.9C101.4,93.0 98.7,94.6 96.6,95.5C92.9,97.1 87.5,100.9 82.5,105.5C81.3,106.6 77.7,109.5 74.5,112.0C67.6,117.3 49.2,140.2 49.1,143.7C49.0,144.3 47.4,147.8 45.5,151.4L42.0,158.0L41.9,172.3C41.9,180.1 41.4,191.7 40.9,198.0C37.4,238.6 35.9,329.2 38.5,337.2C40.4,343.1 42.0,357.6 42.0,369.8C42.0,377.7 42.4,379.8 44.5,384.0C45.8,386.7 47.3,391.5 47.6,394.7C47.9,397.9 49.2,402.3 50.5,404.5C51.7,406.7 53.1,409.6 53.5,411.0C55.6,418.4 73.1,438.7 82.5,444.8C89.9,449.6 105.5,457.0 108.3,457.0C109.8,457.0 113.3,458.2 116.0,459.6C120.6,462.0 122.5,462.3 136.9,463.0C145.6,463.4 153.2,464.0 153.8,464.4C156.8,466.2 195.2,467.4 263.0,467.7C304.0,467.8 342.7,468.1 349.0,468.2C382.5,469.0 680.0,468.8 683.4,468.0ZM1420.3,467.1C1423.0,464.9 1422.8,406.1 1420.2,403.7C1418.5,402.2 1400.5,402.0 1196.4,401.7C1074.4,401.5 967.1,401.1 958.0,400.8C939.2,400.2 914.3,398.5 911.9,397.5C911.1,397.2 901.0,396.6 889.4,396.1L868.5,395.3L861.4,391.7C849.7,385.7 847.6,382.3 844.3,364.3L841.5,349.5L841.6,276.5C841.6,225.1 842.0,201.0 842.8,195.0C843.5,190.3 844.4,183.8 844.9,180.5C846.5,168.9 852.9,160.4 864.3,154.4L871.5,150.6L914.0,149.9C937.4,149.5 1060.3,149.2 1187.2,149.1C1416.6,149.0 1418.0,149.0 1420.0,147.0C1421.9,145.1 1422.0,143.7 1422.0,115.6C1422.0,86.2 1422.0,86.1 1419.8,84.5C1417.7,83.1 1393.2,83.0 1161.0,83.0C906.6,83.1 872.1,83.5 860.5,86.5C857.2,87.3 851.2,88.5 847.1,89.0C842.0,89.7 838.4,90.8 835.4,92.7C833.1,94.3 828.8,96.8 826.0,98.5C805.8,110.2 786.7,134.3 781.6,154.5C775.6,178.0 775.0,181.6 773.4,203.2C772.0,221.7 771.9,234.4 772.4,277.5C773.3,355.1 774.3,376.1 777.3,385.2C778.7,389.2 780.1,393.7 780.4,395.2C780.7,396.7 782.1,399.6 783.5,401.6C784.9,403.6 786.0,405.7 786.0,406.1C786.0,406.6 789.0,411.6 792.8,417.3C806.2,437.6 809.8,441.6 819.9,447.5C822.8,449.1 827.0,451.7 829.4,453.2C832.1,455.0 835.7,456.2 839.6,456.6C842.8,457.0 848.4,458.4 851.9,459.7C857.5,461.8 860.8,462.2 880.1,463.0C892.1,463.4 902.4,464.1 903.0,464.5C905.9,466.3 938.2,467.3 1003.5,467.6C1043.1,467.8 1077.3,468.1 1079.5,468.3C1081.7,468.5 1158.9,468.6 1251.1,468.5C1391.6,468.5 1419.0,468.3 1420.3,467.1ZM2722.3,467.1C2723.9,465.9 2724.0,459.1 2724.0,388.1C2724.0,322.6 2724.2,310.1 2725.4,308.4C2726.8,306.5 2729.8,306.5 2894.7,306.3C2987.0,306.1 3096.0,305.9 3137.0,305.8L3211.5,305.5L3216.5,303.2C3219.2,302.0 3224.1,300.7 3227.5,300.4C3231.2,300.0 3234.8,298.9 3237.0,297.5C3238.9,296.3 3241.6,294.9 3243.0,294.5C3244.4,294.1 3247.6,292.5 3250.1,290.9C3252.6,289.3 3254.9,288.0 3255.3,288.0C3259.4,288.0 3283.3,266.7 3287.7,259.0C3289.2,256.5 3291.1,253.6 3292.0,252.5C3294.9,249.0 3299.8,239.6 3300.5,236.0C3300.9,234.1 3302.1,231.1 3303.1,229.3C3305.3,225.8 3307.8,212.2 3308.7,199.0C3309.4,188.5 3306.0,166.2 3302.5,158.0C3301.2,155.0 3299.8,151.4 3299.5,150.1C3299.1,148.9 3297.8,146.3 3296.6,144.5C3295.5,142.6 3293.0,138.4 3291.1,135.1C3289.2,131.8 3286.9,128.2 3286.0,127.3C3285.1,126.3 3282.6,123.0 3280.3,120.0C3272.1,109.0 3258.3,97.4 3251.2,95.5C3248.6,94.9 3244.5,93.3 3242.1,92.1C3238.6,90.3 3235.1,89.7 3224.6,89.0C3217.4,88.5 3209.9,87.7 3208.0,87.1C3196.9,83.9 3187.3,83.7 2924.8,83.3L2663.0,82.9L2660.5,85.4L2658.0,87.9L2658.0,275.7C2658.0,485.6 2657.3,467.5 2665.3,468.3C2676.2,469.4 2720.7,468.5 2722.3,467.1ZM3872.9,468.0C3882.5,468.2 3887.7,467.8 3913.0,465.0C3918.2,464.4 3931.3,463.5 3942.0,463.0C3959.2,462.1 3962.1,461.7 3967.0,459.6C3970.0,458.3 3974.8,456.9 3977.7,456.5C3980.7,456.1 3984.2,454.8 3986.1,453.4C3987.9,452.1 3989.9,451.0 3990.6,451.0C3991.3,451.0 3993.6,449.5 3995.8,447.8C3998.0,446.0 4002.6,442.3 4006.0,439.6C4009.3,436.9 4012.9,433.1 4014.0,431.1C4015.0,429.1 4017.0,426.4 4018.4,425.1C4019.8,423.7 4021.0,422.3 4021.0,421.9C4021.0,420.8 4027.8,409.9 4029.9,407.6C4030.9,406.4 4032.1,403.5 4032.5,401.0C4032.9,398.6 4034.3,395.0 4035.5,393.0C4036.8,391.1 4038.0,387.1 4038.3,384.2C4038.7,381.1 4039.8,377.6 4041.2,375.7C4043.4,372.7 4043.5,371.4 4043.8,354.0C4044.1,335.7 4044.1,335.4 4041.5,330.6C4040.0,327.8 4038.6,323.0 4038.1,319.3C4037.6,315.1 4036.7,312.3 4035.3,310.8C4034.1,309.5 4032.9,307.1 4032.6,305.4C4032.2,303.7 4030.6,301.0 4029.0,299.5C4027.3,297.9 4026.0,295.9 4026.0,295.1C4026.0,289.9 3995.8,258.0 3990.9,258.0C3989.2,258.0 3986.7,256.8 3984.7,255.0C3981.7,252.4 3980.5,252.0 3975.3,252.0C3972.1,252.0 3966.7,251.3 3963.5,250.4C3951.4,247.0 3945.0,246.7 3868.5,245.9C3825.6,245.4 3778.6,244.6 3764.0,244.1C3702.1,241.8 3665.4,241.1 3578.0,240.5C3522.0,240.1 3484.5,239.5 3483.0,238.9C3480.6,237.9 3471.0,226.4 3468.1,221.1C3467.4,219.7 3465.9,217.6 3464.9,216.4C3463.8,215.3 3461.8,209.8 3460.5,204.2L3458.0,194.1L3459.9,188.3C3460.9,185.1 3462.1,181.2 3462.5,179.6C3462.8,178.0 3464.3,175.3 3465.7,173.6C3468.6,170.0 3478.8,158.7 3484.1,152.9L3487.8,149.0L3755.3,149.0L4022.9,149.0L4024.4,146.8C4025.8,144.9 4026.0,140.2 4026.0,115.3C4026.0,86.2 4026.0,86.1 4023.8,84.5C4021.7,83.1 3997.5,83.0 3773.5,83.0C3524.8,83.1 3493.9,83.5 3484.5,86.5C3481.8,87.4 3475.7,88.5 3471.1,89.0C3465.0,89.7 3461.7,90.6 3459.1,92.3C3457.1,93.6 3454.4,95.1 3453.0,95.5C3443.3,98.4 3417.3,121.6 3413.5,130.6C3412.7,132.6 3410.9,135.5 3409.5,137.2C3408.1,138.8 3407.0,140.7 3407.0,141.3C3407.0,142.0 3405.6,145.2 3404.0,148.5C3402.4,151.8 3401.0,155.3 3401.0,156.3C3401.0,157.3 3399.8,160.9 3398.3,164.3C3395.6,170.5 3395.6,170.6 3395.6,194.5C3395.6,216.6 3395.8,218.9 3397.7,224.0C3398.9,227.0 3400.4,231.5 3401.0,234.0C3405.9,253.7 3424.8,277.3 3445.0,288.9C3449.1,291.3 3453.8,294.2 3458.4,297.2C3461.1,299.0 3463.9,300.0 3466.5,300.0C3468.7,300.0 3473.7,301.2 3477.5,302.5C3481.3,303.9 3486.5,305.2 3489.0,305.5C3491.5,305.8 3569.3,306.3 3662.0,306.6C3821.8,307.0 3843.9,307.3 3888.0,310.0C3898.2,310.6 3916.6,311.4 3929.0,311.8L3951.5,312.6L3957.7,316.1C3964.4,319.9 3969.2,325.5 3971.6,332.2C3972.3,334.3 3973.9,337.3 3975.0,338.7C3977.8,342.3 3977.9,356.3 3975.1,361.8C3974.1,363.8 3972.9,367.4 3972.5,369.8C3971.6,375.2 3962.4,386.3 3954.3,391.7C3949.1,395.1 3948.1,395.4 3936.2,396.5C3929.2,397.2 3922.2,398.3 3920.5,399.0C3914.9,401.2 3903.5,401.3 3656.2,401.9C3412.8,402.5 3408.8,402.5 3407.4,404.4C3405.8,406.6 3405.3,463.3 3406.9,465.8C3407.3,466.5 3409.0,467.5 3410.6,468.0C3412.4,468.6 3501.5,468.7 3638.0,468.4C3761.5,468.1 3867.2,467.9 3872.9,468.0ZM2730.3,239.3C2729.1,239.1 2727.7,238.3 2727.2,237.7C2726.7,237.0 2725.8,217.9 2725.2,195.0C2724.2,158.1 2724.3,153.2 2725.6,151.1L2727.2,148.8L2966.8,149.2L3206.5,149.6L3215.5,153.3C3224.2,156.8 3232.9,164.0 3233.0,167.6C3233.0,168.2 3234.3,171.1 3235.9,174.1C3239.4,180.8 3240.4,189.4 3239.1,201.2C3237.7,213.3 3234.2,220.1 3225.0,227.9C3218.1,233.9 3217.8,234.0 3212.1,234.0C3208.9,234.0 3204.1,234.7 3201.4,235.5C3187.1,240.0 3188.1,240.0 2954.0,239.8C2832.2,239.8 2731.5,239.5 2730.3,239.3Z"/></symbol><symbol id="sy" viewBox="1500 26 1084 494"><path fill="currentColor" fill-rule="evenodd" d="M1783.3,509.0C1787.3,508.4 1793.4,507.3 1797.0,506.5C1800.6,505.8 1807.3,504.9 1811.9,504.6C1817.7,504.2 1821.6,503.4 1824.4,501.9C1826.6,500.8 1831.1,499.4 1834.4,498.9C1837.8,498.4 1841.8,497.0 1843.3,495.9C1844.8,494.8 1847.9,493.2 1850.2,492.4C1852.5,491.6 1855.1,490.3 1856.0,489.5C1856.9,488.7 1859.4,487.4 1861.6,486.7C1867.2,484.7 1880.5,475.7 1884.0,471.7C1884.8,470.7 1887.1,469.0 1889.1,468.0C1894.3,465.3 1904.1,457.3 1914.0,447.6C1918.7,443.1 1923.6,438.6 1925.0,437.7C1926.4,436.7 1940.9,423.1 1957.3,407.2C1973.7,391.4 1992.1,373.7 1998.2,367.9C2006.7,359.7 2009.1,356.9 2008.4,355.8C2007.9,354.9 1997.7,344.3 1985.8,332.1C1968.9,314.9 1963.6,310.0 1961.6,310.0C1958.8,310.0 1957.4,311.2 1920.1,347.5C1906.5,360.7 1892.3,374.2 1888.5,377.5C1884.7,380.8 1876.5,388.3 1870.3,394.2C1864.0,400.2 1857.2,405.9 1855.1,406.9C1853.0,408.0 1848.3,411.4 1844.5,414.4C1840.8,417.5 1837.2,420.0 1836.5,420.0C1835.9,420.0 1833.3,421.3 1830.9,423.0C1828.5,424.6 1825.8,426.0 1824.9,426.0C1824.0,426.0 1821.3,427.3 1818.9,429.0C1816.5,430.6 1813.8,432.0 1813.0,432.0C1812.2,432.0 1809.3,433.2 1806.6,434.6C1803.4,436.3 1799.3,437.4 1794.1,437.9C1789.2,438.4 1784.9,439.6 1782.0,441.1C1777.7,443.4 1776.6,443.5 1752.7,443.8C1726.7,444.2 1717.7,443.4 1711.1,440.1C1709.0,439.0 1704.4,438.1 1699.9,437.8C1694.2,437.4 1691.5,436.8 1689.2,435.1C1687.5,433.9 1684.3,432.3 1682.0,431.5C1679.7,430.7 1676.7,429.2 1675.2,428.2C1673.7,427.1 1671.4,426.0 1670.0,425.7C1668.6,425.3 1664.6,423.0 1661.0,420.5C1657.4,418.1 1653.2,415.2 1651.6,414.3C1647.6,411.8 1637.4,403.6 1631.6,398.1C1621.3,388.3 1596.0,354.1 1596.0,349.9C1596.0,349.1 1594.6,346.2 1593.0,343.5C1591.4,340.8 1590.0,337.4 1590.0,336.1C1590.0,334.7 1588.8,331.9 1587.4,329.8C1585.4,327.0 1584.5,324.1 1584.0,318.8C1583.6,314.8 1582.2,309.3 1581.0,306.5C1576.5,296.6 1577.0,250.7 1581.7,241.6C1582.6,239.9 1583.7,234.7 1584.1,230.1C1584.7,223.9 1585.4,220.9 1587.0,218.8C1588.2,217.2 1589.5,213.7 1589.9,211.0C1590.4,208.1 1591.7,204.9 1593.3,203.0C1594.8,201.3 1596.0,198.8 1596.0,197.5C1596.0,196.1 1597.3,193.6 1598.8,191.8C1600.4,190.0 1603.3,185.5 1605.3,181.9C1607.4,178.3 1609.9,174.5 1611.1,173.4C1612.3,172.4 1614.0,169.9 1615.0,168.0C1617.2,163.8 1639.3,141.4 1643.4,139.3C1645.0,138.5 1649.2,135.4 1652.8,132.4C1656.4,129.5 1660.5,126.8 1662.0,126.5C1663.5,126.2 1665.6,125.0 1666.6,123.8C1667.7,122.7 1670.8,120.7 1673.5,119.4C1676.2,118.0 1679.6,116.3 1681.0,115.5C1682.4,114.7 1684.6,114.0 1685.9,114.0C1687.3,114.0 1690.1,112.8 1692.2,111.4C1695.2,109.3 1697.8,108.5 1704.3,107.9C1708.8,107.5 1715.5,106.2 1719.2,105.1C1729.2,102.2 1755.9,102.2 1766.8,105.2C1771.2,106.4 1779.6,107.6 1786.5,107.9C1797.0,108.5 1799.1,108.9 1803.1,111.3C1805.7,112.9 1809.2,114.0 1811.2,114.0C1817.9,114.0 1828.9,121.4 1848.6,139.3C1852.8,143.0 1856.5,146.0 1857.0,146.0C1857.5,146.0 1870.2,158.0 1885.2,172.6C1900.2,187.2 1914.5,200.8 1917.0,202.8C1919.5,204.8 1929.4,214.1 1939.2,223.4C1948.9,232.8 1961.9,245.2 1968.1,251.0C1974.3,256.8 2015.4,297.3 2059.4,341.1C2103.5,384.8 2143.3,423.8 2148.0,427.7C2152.7,431.6 2157.8,436.2 2159.5,438.0C2161.2,439.8 2164.1,442.3 2166.1,443.6C2168.2,444.8 2173.5,449.4 2178.0,453.7C2182.5,457.9 2187.3,462.2 2188.8,463.1C2190.3,464.0 2193.2,466.4 2195.4,468.4C2197.5,470.4 2200.9,472.9 2203.0,474.0C2205.1,475.1 2207.1,476.4 2207.5,476.9C2208.2,478.2 2216.1,483.5 2220.3,485.6C2222.1,486.5 2224.6,488.2 2226.0,489.5C2227.4,490.7 2229.8,492.1 2231.5,492.4C2233.2,492.8 2236.1,494.2 2238.0,495.5C2239.9,496.8 2243.1,498.1 2245.0,498.5C2246.9,498.9 2250.3,500.3 2252.6,501.6C2255.5,503.3 2258.8,504.2 2264.6,504.6C2268.9,504.9 2274.5,505.8 2277.0,506.5C2291.3,510.6 2377.3,511.5 2388.5,507.6C2391.2,506.7 2397.4,505.5 2402.1,505.0C2407.9,504.3 2412.1,503.3 2415.1,501.6C2417.5,500.3 2421.1,498.9 2423.1,498.6C2425.2,498.2 2427.9,497.0 2429.3,496.0C2430.7,494.9 2433.8,493.3 2436.1,492.5C2438.5,491.6 2441.1,490.3 2442.0,489.5C2442.9,488.7 2445.5,487.4 2447.9,486.5C2450.2,485.7 2453.3,484.1 2454.8,482.9C2456.3,481.8 2460.4,479.0 2464.0,476.8C2467.6,474.5 2473.0,470.6 2476.0,468.0C2479.0,465.5 2482.6,462.6 2483.9,461.7C2489.4,458.0 2512.4,435.4 2515.4,430.6C2517.2,427.8 2520.0,424.4 2521.5,423.0C2523.8,420.8 2526.0,417.8 2534.3,405.0C2535.2,403.6 2537.2,400.7 2538.8,398.5C2543.0,392.5 2557.0,363.8 2557.0,361.2C2557.0,359.9 2558.1,356.9 2559.5,354.5C2560.9,352.1 2562.5,347.4 2563.1,344.0C2563.6,340.6 2565.0,336.0 2566.1,333.8C2567.2,331.7 2568.3,326.9 2568.7,323.2C2569.0,319.5 2570.3,312.0 2571.6,306.5C2575.1,291.7 2575.1,260.8 2571.6,245.2C2570.3,239.3 2568.9,231.1 2568.5,227.0C2568.1,222.9 2566.8,217.0 2565.5,214.0C2564.3,211.0 2562.7,206.1 2562.1,203.2C2561.5,200.3 2560.4,196.9 2559.6,195.7C2558.8,194.5 2557.5,190.9 2556.6,187.7C2555.8,184.4 2554.4,181.0 2553.6,180.1C2552.7,179.2 2551.4,176.4 2550.5,174.0C2549.6,171.6 2548.3,168.9 2547.5,168.0C2546.7,167.1 2545.4,164.4 2544.5,162.0C2543.6,159.6 2542.3,156.9 2541.6,156.0C2540.8,155.2 2539.3,152.6 2538.1,150.3C2529.7,133.6 2499.6,99.3 2481.1,85.3C2462.6,71.3 2457.1,67.5 2452.6,65.6C2450.6,64.8 2447.7,63.2 2446.2,62.2C2444.7,61.1 2442.4,59.9 2441.0,59.5C2439.6,59.1 2437.4,58.0 2436.0,57.0C2434.6,56.1 2431.9,54.8 2430.0,54.1C2428.1,53.5 2424.9,51.9 2422.9,50.5C2420.9,49.2 2416.7,47.7 2413.5,47.1C2410.3,46.5 2406.6,45.3 2405.3,44.4C2403.9,43.6 2399.6,42.2 2395.7,41.4C2391.8,40.6 2388.1,39.5 2387.5,39.0C2384.1,36.2 2367.0,34.8 2336.0,34.9C2299.6,34.9 2292.5,35.4 2285.0,38.5C2282.0,39.7 2276.6,41.1 2273.0,41.4C2269.1,41.9 2264.9,43.1 2262.5,44.4C2260.3,45.7 2256.2,47.1 2253.5,47.4C2250.8,47.8 2246.9,49.2 2245.0,50.4C2243.1,51.6 2240.0,53.2 2238.2,53.8C2236.4,54.4 2233.7,55.8 2232.2,56.8C2230.7,57.8 2228.1,59.2 2226.3,59.8C2224.5,60.4 2219.4,63.4 2214.9,66.4C2210.4,69.5 2206.3,72.0 2205.7,72.0C2205.2,72.0 2203.1,73.4 2201.1,75.1C2199.1,76.8 2192.6,82.0 2186.5,86.7C2180.4,91.4 2171.4,99.1 2166.5,103.9C2161.6,108.7 2155.9,113.8 2154.0,115.2C2152.1,116.6 2136.4,131.4 2119.3,148.1C2102.1,164.8 2085.1,181.2 2081.5,184.5C2071.5,193.9 2071.4,193.7 2091.2,213.8C2111.2,233.9 2111.5,234.1 2119.5,234.8L2125.9,235.3L2136.7,225.0C2142.6,219.4 2156.7,205.9 2168.0,195.0C2195.2,168.7 2206.8,157.9 2211.1,154.8C2213.1,153.3 2218.8,148.3 2223.9,143.6C2229.0,138.9 2235.7,133.6 2238.7,131.8C2268.7,113.9 2268.6,114.0 2273.7,114.0C2276.1,114.0 2278.8,113.1 2281.3,111.3C2284.7,108.9 2286.5,108.5 2295.8,107.9C2301.7,107.5 2308.8,106.5 2311.5,105.5C2321.7,102.2 2348.5,102.6 2357.0,106.2C2358.4,106.8 2364.5,107.6 2370.5,108.0C2379.9,108.5 2382.1,109.0 2385.5,111.2C2387.9,112.8 2391.6,114.0 2394.9,114.4C2398.2,114.7 2401.7,115.9 2403.9,117.4C2405.9,118.7 2408.6,120.1 2410.0,120.5C2411.4,120.9 2413.2,121.8 2414.0,122.5C2414.8,123.2 2417.1,124.6 2419.0,125.5C2420.9,126.5 2423.9,128.5 2425.6,129.9C2427.4,131.3 2431.2,133.8 2434.1,135.5C2441.3,139.6 2463.7,162.1 2468.6,170.2C2470.7,173.6 2473.3,177.6 2474.5,179.0C2478.4,183.5 2483.0,191.6 2484.4,196.3C2485.1,198.8 2486.7,202.1 2487.9,203.6C2489.0,205.1 2490.0,207.0 2490.0,207.9C2490.0,208.8 2491.4,211.8 2493.0,214.5C2494.6,217.3 2496.0,221.0 2496.0,222.8C2496.0,224.6 2497.2,228.9 2498.6,232.3C2500.5,236.8 2501.5,241.3 2502.1,248.5C2502.5,254.0 2503.3,260.0 2503.9,261.8C2505.4,266.8 2505.5,289.9 2504.0,293.5C2503.3,295.1 2502.4,301.2 2502.0,307.0C2501.5,315.7 2500.9,318.4 2498.8,322.0C2497.4,324.5 2496.0,328.5 2495.7,331.0C2494.9,336.8 2487.1,352.3 2480.5,361.0C2479.1,362.9 2476.0,367.4 2473.8,370.9C2468.3,379.5 2435.3,412.5 2428.1,416.5C2425.2,418.1 2421.4,420.7 2419.6,422.1C2417.9,423.5 2414.5,425.7 2412.0,426.9C2409.5,428.1 2406.4,429.7 2405.0,430.5C2403.6,431.3 2401.4,432.0 2400.1,432.0C2398.7,432.0 2395.9,433.2 2393.8,434.7C2390.8,436.7 2388.2,437.5 2382.2,438.0C2377.1,438.4 2373.0,439.5 2370.0,441.1C2365.5,443.4 2365.3,443.4 2332.5,443.5L2299.5,443.5L2294.5,440.8C2290.7,438.7 2288.2,438.0 2283.9,438.0C2279.2,438.0 2277.7,437.5 2274.5,435.0C2272.4,433.4 2269.7,432.0 2268.4,432.0C2267.2,432.0 2264.8,430.8 2263.1,429.4C2261.4,428.0 2258.4,426.4 2256.5,425.9C2254.6,425.3 2248.2,421.1 2242.4,416.5C2236.6,411.8 2231.4,408.0 2230.8,408.0C2230.2,408.0 2226.5,405.0 2222.6,401.2C2218.7,397.5 2213.7,393.2 2211.5,391.6C2209.3,389.9 2205.2,386.5 2202.5,383.9C2199.8,381.3 2195.1,377.4 2192.2,375.2C2189.4,373.1 2144.7,329.5 2093.0,278.4C1981.0,167.7 1922.4,110.4 1919.0,108.2C1917.6,107.4 1910.2,100.5 1902.5,93.1C1894.8,85.6 1885.8,77.7 1882.5,75.5C1879.2,73.3 1874.9,70.2 1873.0,68.5C1871.1,66.8 1865.7,63.5 1861.0,61.1C1856.3,58.8 1851.4,56.2 1850.0,55.5C1840.3,50.4 1834.7,48.2 1830.1,47.5C1827.1,47.1 1820.7,45.5 1815.8,43.9C1810.9,42.3 1804.7,41.0 1801.9,41.0C1798.9,41.0 1795.4,40.2 1793.0,39.0C1786.7,35.8 1771.1,34.8 1735.0,35.2L1702.5,35.5L1696.9,38.1C1693.9,39.6 1688.7,41.0 1685.4,41.4C1682.2,41.8 1677.7,43.2 1675.5,44.5C1673.3,45.7 1669.5,47.1 1667.0,47.5C1664.5,47.9 1661.3,49.1 1659.8,50.2C1658.3,51.2 1655.6,52.6 1653.8,53.2C1652.0,53.8 1649.3,55.2 1647.8,56.2C1646.3,57.2 1643.6,58.6 1641.8,59.2C1640.0,59.9 1636.5,61.6 1634.1,63.2C1631.6,64.7 1629.2,66.0 1628.7,66.0C1628.2,66.0 1626.2,67.3 1624.3,69.0C1622.5,70.6 1620.5,72.0 1620.0,72.0C1618.6,72.0 1609.1,78.9 1605.0,82.9C1603.1,84.7 1598.3,88.6 1594.5,91.5C1587.1,97.1 1571.5,112.7 1566.5,119.5C1564.9,121.7 1561.3,126.0 1558.5,129.1C1555.8,132.2 1552.0,137.3 1550.1,140.6C1548.2,143.8 1545.6,147.6 1544.4,149.0C1543.2,150.4 1541.7,153.4 1541.1,155.7C1540.4,158.0 1539.5,160.2 1539.0,160.5C1536.6,162.0 1530.6,173.0 1529.4,178.0C1528.7,181.0 1527.0,186.0 1525.6,189.0C1524.2,192.0 1523.0,195.6 1523.0,197.0C1523.0,198.4 1521.9,201.9 1520.5,204.8C1519.1,207.8 1517.8,213.0 1517.4,216.8C1517.0,220.5 1515.6,228.0 1514.3,233.5C1509.7,251.8 1509.9,312.0 1514.6,325.2C1515.4,327.6 1516.6,333.1 1517.2,337.5C1517.8,341.9 1519.0,347.1 1520.0,349.0C1520.9,350.9 1522.2,354.8 1522.9,357.5C1523.6,360.2 1525.2,364.1 1526.5,366.0C1527.7,367.9 1529.1,371.1 1529.4,373.1C1529.8,375.2 1530.8,377.4 1531.6,378.1C1532.5,378.8 1534.3,381.7 1535.6,384.5C1539.8,393.2 1544.8,401.0 1551.4,408.9C1554.8,413.1 1558.3,417.7 1559.0,419.0C1562.8,426.2 1592.7,456.0 1606.7,466.7C1609.9,469.1 1615.9,473.2 1620.0,476.0C1624.1,478.7 1628.7,481.8 1630.2,483.0C1631.7,484.1 1634.8,485.7 1637.2,486.6C1639.5,487.4 1642.4,488.9 1643.5,489.9C1644.6,490.9 1647.0,492.1 1648.8,492.5C1650.6,492.9 1653.3,494.2 1654.8,495.5C1656.3,496.8 1659.5,498.3 1661.9,499.0C1664.2,499.6 1667.9,501.0 1670.1,502.2C1672.2,503.3 1676.9,504.6 1680.4,505.0C1684.0,505.4 1687.4,506.1 1688.1,506.6C1693.0,509.6 1766.2,511.4 1783.3,509.0Z"/></symbol></svg>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="badge" aria-hidden="true"><svg viewBox="0 0 1084 494"><use href="#sy" width="1084" height="494"/></svg></span>
+    <svg class="word" viewBox="0 0 4016 485" role="img" aria-label="ECOOPS"><use href="#lg" width="4016" height="485"/></svg>
+  </div>
+  <nav class="tabs" id="tabs" aria-label="Seções">
+    <button class="tab on" data-v="agendador"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M9.5 15l2 2 3.5-3.5"/></svg>Agendador</button>
+    <button class="tab" data-v="previsao"><svg class="i" viewBox="0 0 24 24"><path d="M3 17l5-6 4 3 4-6 5 5"/><path d="M3 21h18"/></svg>Previsão de curtailment</button>
+    <button class="tab" data-v="relatorios"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h9l5 5v13H6z"/><path d="M14 3v6h6M9.5 17v-3M12.5 17v-6M15.5 17v-2"/></svg>Relatórios</button>
+    <button class="tab" data-v="integracao"><svg class="i" viewBox="0 0 24 24"><path d="M9 7H6a4 4 0 000 8h3M15 7h3a4 4 0 010 8h-3M8 11h8"/></svg>Integração</button>
+  </nav>
+  <div class="status">
+    <button class="conn" data-act="open-conn" title="Conexão com a API do protótipo"><span class="dot" id="cDot"></span><span class="lbl" id="cTxt">Conectando…</span></button>
+  </div>
+</header>
+
+<main>
+  <div class="phead">
+    <div>
+      <div class="eyebrow" id="eb">Agendador</div>
+      <h1 id="h1">Painel Principal</h1>
+      <p id="hp">Programe tarefas flexíveis e a ECOOPS escolhe a janela com mais energia renovável, dentro do prazo.</p>
+    </div>
+    <div class="clock" title="Relógio da simulação: avance as horas para ver as tarefas andarem na fila">
+      <button class="ib" data-act="hour" data-d="-1" aria-label="Voltar 1 hora">‹</button>
+      <div class="t"><small>Relógio da simulação</small><b id="clk">—</b></div>
+      <button class="ib" data-act="hour" data-d="1" aria-label="Avançar 1 hora">›</button>
+      <button class="btn sm" data-act="now">Agora</button>
+    </div>
+  </div>
+
+  <section class="view on" id="v-agendador"></section>
+  <section class="view" id="v-previsao"></section>
+  <section class="view" id="v-relatorios"></section>
+  <section class="view" id="v-integracao"></section>
+</main>
+
+<svg class="trilhas" viewBox="0 0 260 260" fill="none" stroke="#31F79F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="M60 280 L60 200 L280 -20"/><path d="M78 280 L78 207 L290 -5"/><path d="M96 280 L96 214 L300 10"/><path d="M114 280 L114 221 L310 25"/>
+</svg>
+
+<dialog id="dlg">
+  <div class="eyebrow">Conexão</div>
+  <h2 class="mf" style="font-size:22px;margin:6px 0">API do protótipo</h2>
+  <p style="margin:0 0 14px;color:var(--txt2);font-size:14px">Rode o backend do repositório com <code class="code">uvicorn backend.main:app --port 8000</code> e aponte para ele. Sem a API, a plataforma usa no navegador o mesmo algoritmo do <code class="code">solver.py</code>.</p>
+  <label class="fld"><small>URL base</small><input id="apiUrl" placeholder="http://localhost:8000"></label>
+  <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px">
+    <button class="btn" data-act="close-conn">Fechar</button>
+    <button class="btn neon" data-act="save-conn">Testar e conectar</button>
+  </div>
+</dialog>
+<div class="toast" id="toast" role="status"><i></i><span></span></div>
+
+<script>
+
+const FALLBACK_TELEMETRY=[[0,55,'Wind',.55],[1,45,'Wind',.55],[2,40,'Wind',.55],[3,42,'Wind',.55],[4,50,'Wind/Hydro',.55],[5,65,'Hydro',.55],[6,85,'Hydro',.55],[7,95,'Hydro',.55],[8,80,'Solar/Hydro',.55],[9,60,'Solar',.55],[10,45,'Solar',.55],[11,35,'Solar Surplus',.55],[12,25,'Solar Surplus',.55],[13,30,'Solar Surplus',.55],[14,40,'Solar',.55],[15,55,'Solar/Hydro',.55],[16,75,'Hydro',.55],[17,110,'Hydro/Thermal',.55],[18,185,'Gas Thermal Peaker',1.65],[19,220,'Gas Thermal Peaker',1.65],[20,205,'Gas Thermal Peaker',1.65],[21,160,'Gas/Hydro',1.65],[22,95,'Hydro/Wind',.55],[23,70,'Wind',.55]]
+  .map(([hour,ci,src,tar])=>({hour,carbon_intensity_g_kwh:ci,primary_source:src,tariff_brl_kwh:tar}));
+
+const PRESETS=[
+  {id:'ia', name:'Treino de modelo de IA', dur:4, dl:24, kw:40},
+  {id:'etl',name:'ETL diário de faturamento', dur:2, dl:12, kw:15},
+  {id:'bkp',name:'Backup completo', dur:3, dl:18, kw:8},
+  {id:'rnd',name:'Renderização 3D', dur:6, dl:36, kw:60},
+];
+const EXEC={celery:'Celery',rq:'RQ',sidekiq:'Sidekiq',k8s:'Kubernetes CronJob',airflow:'Apache Airflow'};
+const CLEAN_CI=60;      // gCO2/kWh: hora "verde" nos relatórios
+const RISK_WINDOW=0.5;  // probabilidade mínima de corte para marcar uma janela
+
+const S={
+  api:{url:'http://localhost:8000',online:false,version:null,checked:false},
+  tel:FALLBACK_TELEMETRY, telSource:'local',
+  now:new Date().getHours(), view:'agendador', region:'NE',
+  form:{name:PRESETS[0].name,dur:PRESETS[0].dur,dl:PRESETS[0].dl,kw:PRESETS[0].kw,exec:'celery'},
+  result:null,resultReq:null,resultSource:null,resultAt:null,resultErr:null,busy:false,snip:'curl',
+  jobs:[], includeExamples:true, log:[]
+};
+try{const u=localStorage.getItem('ecoops.api');if(u)S.api.url=u;}catch(e){}
+
+/* ---------------- helpers ---------------- */
+const $=s=>document.querySelector(s);
+const nf=(v,d=0)=>Number(v).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const brl=v=>'R$ '+nf(v,2);
+const kg=g=>g/1000;
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const r2=v=>Math.round(v*100)/100, r4=v=>Math.round(v*10000)/10000;
+const mod24=h=>((h%24)+24)%24;
+const hh=h=>String(mod24(h)).padStart(2,'0')+'h';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const BASE=(()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime();})();
+const absDate=n=>new Date(BASE+n*3600e3);
+const dayLbl=n=>{const d=Math.floor(n/24)-Math.floor(S.now/24);if(d===0)return 'hoje';if(d===1)return 'amanhã';if(d===-1)return 'ontem';return absDate(n).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});};
+const fmtAbs=n=>`${dayLbl(n)} · ${hh(n)}`;
+const tAt=h=>S.tel.find(t=>t.hour===mod24(h))||{hour:mod24(h),carbon_intensity_g_kwh:0,primary_source:'Desconhecida',tariff_brl_kwh:0};
+const SRC={'Gas Thermal Peaker':'Térmica a gás (pico)','Solar Surplus':'Excedente solar','Thermal':'Térmica','Wind':'Eólica','Hydro':'Hídrica','Solar':'Solar','Gas':'Gás'};
+const ptSrc=s=>String(s).split('/').map(x=>SRC[x.trim()]||x.trim()).join(' / ');
+const ptText=s=>{let o=String(s);Object.keys(SRC).sort((a,b)=>b.length-a.length).forEach(k=>{o=o.split(k).join('\u0000'+k+'\u0000');});return o.replace(/\u0000([^\u0000]+)\u0000/g,(m,k)=>SRC[k]||k);};
+const srcCats=s=>String(s).split('/').map(x=>{x=x.trim().toLowerCase();if(x.includes('solar'))return 'Solar';if(x.includes('wind'))return 'Eólica';if(x.includes('hydro'))return 'Hídrica';return 'Térmica fóssil';});
+const CAT_COLOR={'Solar':'#31F79F','Eólica':'#8FE9C2','Hídrica':'#0F7A4F','Térmica fóssil':'#FFC53D'};
+const initials=s=>s.split(/\s+/).filter(w=>w.length>2).slice(0,2).map(w=>w[0].toUpperCase()).join('')||'JB';
+const AV=[['#06291D','#31F79F'],['#C9FCE3','#06291D'],['#31F79F','#06291D'],['#0F7A4F','#FFFFFF']];
+const ICON={
+  bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+  leaf:'<path d="M5 19c0-8 6-14 15-14 0 9-6 15-14 15"/><path d="M5 19 13 11"/>',
+  clock:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',
+  coin:'<circle cx="12" cy="12" r="9"/><path d="M14.5 9.5c-.4-.9-1.4-1.5-2.5-1.5-1.5 0-2.6.9-2.6 2s1 1.6 2.6 2 2.6.9 2.6 2-1.1 2-2.6 2c-1.1 0-2.1-.6-2.5-1.5M12 6.5V8M12 16v1.5"/>',
+  alert:'<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/>',
+  grid:'<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
+  windows:'<rect x="3" y="5" width="18" height="15" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  play:'<path d="M7 5v14l11-7z"/>'
+};
+const ic=(n,cls='i')=>`<svg class="${cls}" viewBox="0 0 24 24">${ICON[n]}</svg>`;
+function toast(m){const t=$('#toast');t.querySelector('span').textContent=m;t.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('on'),2800);}
+
+/* ---------------- API ---------------- */
+async function api(method,path,body){
+  const url=S.api.url.replace(/\/+$/,'')+path,t0=performance.now(),ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),3500);
+  const entry={time:new Date(),method,path,status:'—',ms:0};
+  try{
+    const r=await fetch(url,{method,headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined,signal:ctl.signal});
+    entry.status=r.status;entry.ms=Math.round(performance.now()-t0);
+    const data=await r.json().catch(()=>null);pushLog(entry);
+    if(!r.ok){const e=new Error('HTTP '+r.status);e.status=r.status;e.data=data;throw e;}
+    return data;
+  }catch(e){if(entry.status==='—'){entry.status='falhou';entry.ms=Math.round(performance.now()-t0);pushLog(entry);}throw e;}
+  finally{clearTimeout(to);}
+}
+function pushLog(e){S.log.unshift(e);S.log=S.log.slice(0,40);if(S.view==='integracao')renderIntegracao();}
+async function connect(){
+  S.api.checked=false;renderConn();
+  try{
+    const h=await api('GET','/');S.api.online=true;S.api.version=h&&h.version;
+    try{const tel=await api('GET','/api/grid-telemetry');if(Array.isArray(tel)&&tel.length){S.tel=tel.slice().sort((a,b)=>a.hour-b.hour);S.telSource='api';}}catch(e){}
+  }catch(e){S.api.online=false;S.api.version=null;S.tel=FALLBACK_TELEMETRY;S.telSource='local';}
+  S.api.checked=true;renderConn();renderAll();
+}
+function renderConn(){
+  $('#cDot').className='dot'+(S.api.checked?(S.api.online?' on':' demo'):'');
+  $('#cTxt').textContent=!S.api.checked?'Conectando…':S.api.online?`API conectada · v${S.api.version||'?'}`:'Modo demonstração';
+}
+
+/* ---------------- solver: port 1:1 de backend/solver.py ---------------- */
+function evalWindow(off,req,tm){
+  const start=(req.current_hour+off)%24,end=(start+req.duration_hours)%24;let tc=0,tk=0,ti=0;const hb=[];
+  for(let i=0;i<req.duration_hours;i++){
+    const h=(start+i)%24,t=tm[h]||{carbon_intensity_g_kwh:0,primary_source:'Desconhecida',tariff_brl_kwh:0};
+    const ci=+t.carbon_intensity_g_kwh,tar=+t.tariff_brl_kwh,sc=req.estimated_power_kw*ci,sk=req.estimated_power_kw*tar;
+    tc+=sc;tk+=sk;ti+=ci;
+    hb.push({hour:h,primary_source:String(t.primary_source),carbon_intensity_g_kwh:r2(ci),tariff_brl_kwh:r4(tar),hourly_carbon_g:r2(sc),hourly_cost_brl:r2(sk)});
+  }
+  return {start_hour:start,end_hour:end,delay_hours:off,total_carbon_g:r2(tc),total_cost_brl:r2(tk),avg_carbon_intensity_g_kwh:r2(req.duration_hours?ti/req.duration_hours:0),hourly_breakdown:hb};
+}
+function localSchedule(req){
+  const tm={};S.tel.forEach(t=>tm[t.hour]=t);
+  const imm=evalWindow(0,req,tm);let best=imm;
+  for(let o=0;o<=req.deadline_hours_from_now-req.duration_hours;o++){
+    const c=evalWindow(o,req,tm);
+    const better=c.total_carbon_g<best.total_carbon_g||(c.total_carbon_g===best.total_carbon_g&&c.total_cost_brl<best.total_cost_brl)||(c.total_carbon_g===best.total_carbon_g&&c.total_cost_brl===best.total_cost_brl&&c.delay_hours<best.delay_hours);
+    if(better)best=c;
+  }
+  const cs=Math.max(0,r2(imm.total_carbon_g-best.total_carbon_g)),ks=Math.max(0,r2(imm.total_cost_brl-best.total_cost_brl));
+  const cp=imm.total_carbon_g>0?r2(cs/imm.total_carbon_g*100):0,kp=imm.total_cost_brl>0?r2(ks/imm.total_cost_brl*100):0;
+  let rec;
+  if(best.delay_hours===0||(cs===0&&ks===0))rec=`Execute a tarefa '${req.task_name}' imediatamente às ${String(best.start_hour).padStart(2,'0')}:00. A janela atual já é a opção mais eficiente em carbono.`;
+  else{const srcs=[...new Set(best.hourly_breakdown.map(s=>s.primary_source))].join(', ');
+    rec=`Desloque a tarefa '${req.task_name}' em ${best.delay_hours}h para iniciar às ${String(best.start_hour).padStart(2,'0')}:00 (término às ${String(best.end_hour).padStart(2,'0')}:00). Isso evita o horário de pico de carbono, reduzindo emissões em ${cp.toFixed(1)}% (${cs.toFixed(1)}g CO2eq) e custos em ${kp.toFixed(1)}% (R$ ${ks.toFixed(2)}) aproveitando a geração por ${srcs}.`;}
+  return {task_name:req.task_name,duration_hours:req.duration_hours,estimated_power_kw:req.estimated_power_kw,total_energy_kwh:r2(req.duration_hours*req.estimated_power_kw),immediate_schedule:imm,optimal_schedule:best,savings:{carbon_saved_g:cs,carbon_saved_percent:cp,cost_saved_brl:ks,cost_saved_percent:kp},recommendation_summary:rec};
+}
+function validate(q){
+  if(!q.task_name.trim())return 'Dê um nome para a tarefa.';
+  if(!(q.duration_hours>=1&&q.duration_hours<=24))return 'A duração deve ficar entre 1 e 24 horas.';
+  if(!(q.deadline_hours_from_now>=1&&q.deadline_hours_from_now<=48))return 'O prazo (SLA) deve ficar entre 1 e 48 horas.';
+  if(q.deadline_hours_from_now<q.duration_hours)return 'O prazo precisa ser maior ou igual à duração.';
+  if(!(q.estimated_power_kw>=0))return 'A potência não pode ser negativa.';
+  return null;
+}
+
+/* ---------------- previsão de curtailment (modelo demonstrativo) ----------------
+   O protótipo ainda não expõe um endpoint de previsão. Aqui a probabilidade de corte vem
+   da telemetria: menos carbono na rede = mais excedente renovável = mais chance de corte.
+   A divisão por causa segue a ordem do ONS: 1) razão energética (sobra de energia),
+   2) confiabilidade elétrica (transmissão), 3) indisponibilidade externa (manutenção). */
+function forecastAt(t){
+  const abs=S.now+t,h=mod24(abs),tel=tAt(h),ci=+tel.carbon_intensity_g_kwh;
+  let s=clamp((105-ci)/80);
+  if(Math.floor(abs/24)!==Math.floor(S.now/24))s=clamp(s*(1+0.07*Math.sin(h*1.3+0.5)));
+  const p=Math.round(Math.pow(s,1.15)*96)/100;
+  const src=String(tel.primary_source).toLowerCase();
+  const mix=src.includes('solar')?[.70,.21,.09]:src.includes('wind')?[.56,.31,.13]:[.48,.30,.22];
+  const mw=Math.round(p*p*3400);
+  return {t,abs,h,ci,src:tel.primary_source,tar:+tel.tariff_brl_kwh,p,mw,ene:mw*mix[0],cnf:mw*mix[1],ext:mw*mix[2]};
+}
+const forecast=(n=48)=>Array.from({length:n},(_,t)=>forecastAt(t));
+function windows(fc){
+  const out=[];let cur=null;
+  fc.forEach(f=>{
+    if(f.p>=RISK_WINDOW){if(!cur)cur={a:f.t,b:f.t+1,peak:0,peakT:f.t,mwh:0,ene:0,cnf:0,ext:0,src:{}};cur.b=f.t+1;if(f.p>cur.peak){cur.peak=f.p;cur.peakT=f.t;}cur.mwh+=f.mw;cur.ene+=f.ene;cur.cnf+=f.cnf;cur.ext+=f.ext;srcCats(f.src).forEach(c=>cur.src[c]=1);}
+    else if(cur){out.push(cur);cur=null;}
+  });
+  if(cur)out.push(cur);return out;
+}
+function peaks(fc){const out=[];let c=null;fc.forEach(f=>{if(f.tar>0.6||f.ci>=150){if(!c)c={a:f.t,b:f.t+1};c.b=f.t+1;}else if(c){out.push(c);c=null;}});if(c)out.push(c);return out;}
+
+/* ---------------- jobs ---------------- */
+const jobStatus=j=>S.now<j.startAbs?'wait':S.now<j.endAbs?'run':'done';
+const ST={wait:['Aguardando janela','ghost'],run:['Executando','neon'],done:['Concluída','menta']};
+function mkJob(req,res,created,source,exec){const start=created+res.optimal_schedule.delay_hours;return {id:Math.random().toString(36).slice(2,8),req,res,created,startAbs:start,endAbs:start+req.duration_hours,deadlineAbs:created+req.deadline_hours_from_now,source,exec};}
+function seedExamples(){
+  // histórico fictício para a demonstração: [nome, duração, prazo, kW, horas atrás, executor]
+  const ex=[['Treino de modelo de recomendação',4,30,45,1,'celery'],['Backup incremental do data lake',3,20,10,2,'k8s'],['Fine-tuning do modelo de atendimento',5,30,55,140,'celery'],['ETL de faturamento mensal',2,12,15,118,'airflow'],['Backup para armazenamento frio',3,18,8,92,'k8s'],['Renderização do catálogo 3D',6,36,60,70,'celery'],['Reindexação de busca',2,10,12,40,'sidekiq'],['Treino do modelo de churn',4,24,35,26,'celery'],['Processamento de logs em lote',2,14,20,4,'airflow']];
+  ex.forEach(([name,dur,dl,kw,ago,exec])=>{const created=S.now-ago;const req={task_name:name,duration_hours:dur,deadline_hours_from_now:dl,estimated_power_kw:kw,current_hour:mod24(created)};S.jobs.push(mkJob(req,localSchedule(req),created,'exemplo',exec));});
+}
+
+/* ---------------- gráficos SVG ---------------- */
+function smooth(pts){
+  if(pts.length<2)return '';let d=`M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
+  for(let i=0;i<pts.length-1;i++){const p0=pts[i-1]||pts[i],p1=pts[i],p2=pts[i+1],p3=pts[i+2]||p2;
+    const c1=[p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6],c2=[p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6];
+    d+=` C${c1[0].toFixed(1)},${c1[1].toFixed(1)} ${c2[0].toFixed(1)},${c2[1].toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;}
+  return d;
+}
+const MONO='Montserrat, system-ui, sans-serif';
+function xLabels(n,absStart,x,H,step){
+  let g='';
+  for(let i=0;i<=n;i++){const abs=absStart+i,h=mod24(abs);
+    if(i%step===0||h===0){const isDay=h===0&&i>0&&i<n;const dist=Math.min(h,24-h);const mid=h<12?i-h:i+24-h;if(!isDay&&dist>0&&dist<step/1.5&&mid>0&&mid<n)continue;
+      g+=`<text x="${x(i)}" y="${H-10}" text-anchor="middle" font-size="11" fill="${isDay?'#06291D':'#5E7A6D'}" font-weight="${isDay?700:500}" font-family="${MONO}">${isDay?dayLbl(abs):hh(h)}</text>`;
+      if(isDay)g+=`<line x1="${x(i)}" x2="${x(i)}" y1="22" y2="${H-30}" stroke="#06291D" stroke-opacity=".12"/>`;}}
+  return g;
+}
+/* Fluxo de excedente (camadas por causa) + tarefas na fila + prévia do cálculo */
+function flowChart(fc,o={}){
+  const W=860,H=o.h||330,pl=46,pr=14,pt=26,pb=32,iw=W-pl-pr,ih=H-pt-pb,n=fc.length;
+  const yMax=Math.max(3500,Math.ceil(Math.max(...fc.map(f=>f.mw))/500)*500);
+  const x=i=>pl+i*iw/n,y=v=>pt+ih-(v/yMax)*ih;let g='';
+  for(let v=0;v<=yMax;v+=1000)g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="#E3F6EC"/><text x="${pl-8}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="#5E7A6D" font-family="${MONO}">${nf(v)}</text>`;
+  g+=`<text x="${pl}" y="${pt-10}" font-size="11" fill="#5E7A6D" font-family="${MONO}" font-weight="600">MWmed com risco de corte · Nordeste</text>`;
+  peaks(fc).forEach(p=>{g+=`<rect x="${x(p.a)}" y="${pt}" width="${x(p.b)-x(p.a)}" height="${ih}" fill="#FFC53D" fill-opacity=".16"/>`;if(x(p.b)-x(p.a)>50)g+=`<text x="${(x(p.a)+x(p.b))/2}" y="${pt+14}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#8A5A00" font-family="${MONO}">pico térmico</text>`;});
+  // camadas acumuladas: externa (base), confiabilidade, energética (topo)
+  const layers=[['ext','#06291D',.9],['cnf','#0F7A4F',.85],['ene','#31F79F',.95]];
+  let acc=fc.map(()=>0);const paths=[];
+  layers.forEach(([k,c,op])=>{const lower=acc.slice();acc=acc.map((v,i)=>v+fc[i][k]);
+    const top=acc.map((v,i)=>[x(i+.5),y(v)]),bot=lower.map((v,i)=>[x(i+.5),y(v)]).reverse();
+    paths.unshift(`<path d="${smooth(top)} L${bot.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' L')} Z" fill="${c}" fill-opacity="${op}"/>`);});
+  g+=paths.reverse().join('');
+  g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(0)}" y2="${y(0)}" stroke="#06291D" stroke-opacity=".35"/>`;
+  // marcadores de pico das janelas (estilo "pílula")
+  windows(fc).forEach(w=>{const cx=x(w.peakT+.5),cy=y(fc[w.peakT].mw);
+    g+=`<line x1="${cx}" x2="${cx}" y1="${cy}" y2="${y(0)}" stroke="#FFFFFF" stroke-width="1.5" stroke-opacity=".9"/>`;
+    g+=`<rect x="${cx-27}" y="${cy-30}" width="54" height="22" rx="11" fill="#FFFFFF" stroke="#06291D" stroke-opacity=".2"/><text x="${cx}" y="${cy-15}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#06291D" font-family="${MONO}">${Math.round(w.peak*100)}%</text>`;});
+  g+=xLabels(n,fc[0].abs,x,H,6);
+  g+=`<line x1="${x(0)}" x2="${x(0)}" y1="${pt-4}" y2="${y(0)}" stroke="#06291D" stroke-width="1.5"/><circle cx="${x(0)}" cy="${pt-4}" r="3.5" fill="#06291D"/>`;
+  // faixa de tarefas
+  const lanes=o.jobs||[];const ly=pt+22;
+  lanes.forEach(j=>{const a=Math.max(0,j.a),b=Math.min(n,j.b);if(b<=a)return;const w=x(b)-x(a),yy=ly+(j.lane||0)*28;
+    if(j.ghost)g+=`<rect x="${x(a)+1}" y="${yy}" width="${w-2}" height="22" rx="7" fill="#FFFFFF" fill-opacity=".85" stroke="#06291D" stroke-dasharray="4 3"/>`;
+    else g+=`<rect x="${x(a)+1}" y="${yy}" width="${w-2}" height="22" rx="7" fill="${j.fill||'#06291D'}" stroke="#06291D" stroke-width="1.2"/>`;
+    const lbl=j.label.length*6.6+12<w?j.label:(w>34?'job':'');
+    if(lbl)g+=`<text x="${x(a)+w/2}" y="${yy+15}" text-anchor="middle" font-size="11" font-weight="700" fill="${j.ghost?'#06291D':(j.text||'#31F79F')}" font-family="${MONO}">${esc(lbl)}</text>`;});
+  if(o.arrow){const [fa,fb]=o.arrow.from,[ta,tb]=o.arrow.to;if(ta!==fa&&ta<n){const x1=x((fa+Math.min(fb,n))/2),x2=x((ta+Math.min(tb,n))/2),yy=ly+28;
+    g+=`<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#06291D"/></marker></defs><path d="M${x1},${yy+22} C${x1},${yy+60} ${x2},${yy+60} ${x2},${ly+24}" fill="none" stroke="#06291D" stroke-width="1.8" marker-end="url(#ar)"/>`;}}
+  if(o.sla!=null&&o.sla<=n)g+=`<line x1="${x(o.sla)}" x2="${x(o.sla)}" y1="${pt}" y2="${y(0)}" stroke="#06291D" stroke-dasharray="3 4" stroke-width="1.6"/><text x="${x(o.sla)+(o.sla>n-4?-6:6)}" y="${y(0)-8}" text-anchor="${o.sla>n-4?'end':'start'}" font-size="11" font-weight="700" fill="#06291D" font-family="${MONO}">limite do SLA</text>`;
+  fc.forEach((f,i)=>{g+=`<rect x="${x(i)}" y="${pt}" width="${iw/n}" height="${ih}" fill="transparent"><title>${fmtAbs(f.abs)} · risco de corte ${Math.round(f.p*100)}% · ${nf(f.mw)} MWmed · ${f.ci} gCO₂/kWh · ${ptSrc(f.src)} · ${brl(f.tar)}/kWh</title></rect>`;});
+  return `<div class="chartwrap"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Excedente renovável previsto nas próximas 48 horas, por causa de corte">${g}</svg></div>`;
+}
+/* Barras por causa + linha de probabilidade */
+function stackChart(fc){
+  const W=860,H=280,pl=46,pr=14,pt=26,pb=32,iw=W-pl-pr,ih=H-pt-pb,n=fc.length;
+  const yMax=Math.max(4000,Math.ceil(Math.max(...fc.map(f=>f.mw))/1000)*1000);
+  const x=i=>pl+i*iw/n,y=v=>pt+ih-(v/yMax)*ih,bw=iw/n-2.5;let g='';
+  for(let v=0;v<=yMax;v+=1000)g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="#E3F6EC"/><text x="${pl-8}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="#5E7A6D" font-family="${MONO}">${nf(v)}</text>`;
+  g+=`<text x="${pl}" y="${pt-10}" font-size="11" fill="#5E7A6D" font-family="${MONO}" font-weight="600">MWmed com risco de corte</text>`;
+  fc.forEach((f,i)=>{let yy=y(0);[['ene','#31F79F'],['cnf','#0F7A4F'],['ext','#06291D']].forEach(([k,c])=>{const hg=f[k]/yMax*ih;if(hg>0){yy-=hg;g+=`<rect x="${x(i)+1.2}" y="${yy}" width="${bw}" height="${hg}" fill="${c}"/>`;}});
+    g+=`<rect x="${x(i)}" y="${pt}" width="${iw/n}" height="${ih}" fill="transparent"><title>${fmtAbs(f.abs)} · risco ${Math.round(f.p*100)}% · ${nf(f.mw)} MWmed\nRazão energética ${nf(f.ene)} · Confiabilidade ${nf(f.cnf)} · Externa ${nf(f.ext)}</title></rect>`;});
+  g+=`<path d="${smooth(fc.map((f,i)=>[x(i+.5),pt+ih-f.p*ih]))}" fill="none" stroke="#8A5A00" stroke-width="1.8" stroke-dasharray="5 4"/>`;
+  g+=`<text x="${W-pr}" y="${pt-10}" text-anchor="end" font-size="11" font-weight="600" fill="#8A5A00" font-family="${MONO}">- - probabilidade de corte (0–100%)</text>`;
+  g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(0)}" y2="${y(0)}" stroke="#06291D" stroke-opacity=".35"/>`;
+  g+=xLabels(n,fc[0].abs,x,H,6);
+  return `<div class="chartwrap"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Curtailment previsto por causa nas próximas 48 horas">${g}</svg></div>`;
+}
+
+/* ---------------- telas ---------------- */
+const VIEWS={
+  agendador:['Agendador','Painel Principal','Programe tarefas flexíveis e a ECOOPS escolhe a janela com mais energia renovável, dentro do prazo.'],
+  previsao:['Previsão de curtailment · 48 h','Previsões','O diferencial: antecipar os cortes para transformar energia desperdiçada em janela de agendamento.'],
+  relatorios:['Gere Relatórios','Relatórios','Uso de energia, alinhamento com fontes renováveis e base para o inventário de Escopo 2.'],
+  integracao:['Integração','Conecte-se','Conexão com a API do protótipo e com os executores de tarefas que a empresa já usa.'],
+};
+
+function renderAgendador(){
+  const f=S.form,R=S.result,q=S.resultReq;
+  const fc=forecast(48),ws=windows(fc),next=ws[0];
+  const all=S.jobs.filter(j=>S.includeExamples||j.source!=='exemplo');
+  const avoided=all.reduce((s,j)=>s+j.res.savings.carbon_saved_g,0),saved=all.reduce((s,j)=>s+j.res.savings.cost_saved_brl,0);
+  const mx=fc.reduce((a,b)=>b.p>a.p?b:a,fc[0]);
+  const nextTxt=!next?'—':next.a===0?`agora → ${hh(S.now+next.b)}`:`${hh(S.now+next.a)} → ${hh(S.now+next.b)}`;
+  const cols={wait:[],run:[],done:[]};
+  S.jobs.forEach(j=>cols[jobStatus(j)].push(j));
+  cols.wait.sort((a,b)=>a.startAbs-b.startAbs);cols.run.sort((a,b)=>a.endAbs-b.endAbs);cols.done.sort((a,b)=>b.endAbs-a.endAbs);
+  const live=[...cols.run,...cols.wait];
+  const lanes=live.map((j,i)=>({a:j.startAbs-S.now,b:j.endAbs-S.now,label:j.req.task_name.split(' ').slice(0,2).join(' '),lane:i%2,fill:jobStatus(j)==='run'?'#06291D':'#C9FCE3',text:jobStatus(j)==='run'?'#31F79F':'#06291D'}));
+  let chartOpts={jobs:lanes};
+  if(R&&q&&S.resultAt===S.now){
+    const o=R.optimal_schedule;
+    chartOpts={jobs:[{a:0,b:q.duration_hours,label:'agora',ghost:true,lane:0},{a:o.delay_hours,b:o.delay_hours+q.duration_hours,label:'nova tarefa',lane:o.delay_hours>0&&o.delay_hours<q.duration_hours?1:0,fill:'#31F79F',text:'#06291D'}],arrow:{from:[0,q.duration_hours],to:[o.delay_hours,o.delay_hours+q.duration_hours]},sla:q.deadline_hours_from_now};
+  }
+
+  /* painel esquerdo */
+  let res='';
+  if(S.resultErr)res=`<div class="res"><b class="mf" style="color:#fff">Não foi possível calcular</b><p style="margin-top:6px">${esc(S.resultErr)}</p></div>`;
+  else if(R){
+    const o=R.optimal_schedule,im=R.immediate_schedule,startAbs=S.resultAt+o.delay_hours;
+    res=`<div class="res">
+      <svg class="inf" viewBox="0 0 1084 494" aria-hidden="true"><use href="#sy" width="1084" height="494"/></svg>
+      <span class="chip neon">${o.delay_hours?'DESLOCAR '+o.delay_hours+' H':'EXECUTAR AGORA'}</span>
+      <div class="k">${hh(o.start_hour)} → ${hh(o.end_hour)} · ${dayLbl(startAbs)}</div>
+      <p>${esc(ptText(R.recommendation_summary))}</p>
+      <div class="row">
+        <div><b>−${nf(R.savings.carbon_saved_percent,1)}%</b><span>CO₂ · ${nf(kg(R.savings.carbon_saved_g),2)} kg evitados</span></div>
+        <div><b>${brl(R.savings.cost_saved_brl)}</b><span>economia na fatura (${nf(R.savings.cost_saved_percent,1)}%)</span></div>
+        <div><b>${nf(im.avg_carbon_intensity_g_kwh,0)} → ${nf(o.avg_carbon_intensity_g_kwh,0)}</b><span>gCO₂/kWh médio</span></div>
+        <div><b>Dentro do SLA</b><span>termina em ${o.delay_hours+q.duration_hours} h de ${q.deadline_hours_from_now} h</span></div>
+      </div>
+      <div class="acts"><button class="btn neon" data-act="confirm">${ic('play')}Confirmar na fila</button><button class="btn" data-act="reset-res">Descartar</button></div>
+      <div class="src-note" style="font:600 11.5px Montserrat,sans-serif;margin-top:10px">${S.resultSource==='api'?'● calculado pela API do protótipo':'○ calculado no navegador (mesmo algoritmo do solver.py)'}</div>
+      <details><summary>Hora a hora</summary><div class="tw" style="margin-top:8px"><table><thead><tr><th>Janela</th><th>Hora</th><th>Fonte</th><th class="num">gCO₂/kWh</th><th class="num">R$</th></tr></thead><tbody>
+        ${[['Agora',im],['ECOOPS',o]].map(([t,m])=>m.hourly_breakdown.map((s,i)=>`<tr><td>${i?'':t}</td><td>${hh(s.hour)}</td><td>${ptSrc(s.primary_source)}</td><td class="num">${nf(s.carbon_intensity_g_kwh)}</td><td class="num">${nf(s.hourly_cost_brl,2)}</td></tr>`).join('')).join('')}
+      </tbody></table></div></details>
+      <details><summary>Como despachar para o executor</summary>${snippetBlock(q,R,startAbs)}</details>
+      <details><summary>Payload trocado com a API</summary><pre><span class="c"># POST /api/schedule</span>\n${esc(JSON.stringify(q,null,2))}\n\n<span class="c"># resposta resumida</span>\n${esc(JSON.stringify({optimal_schedule:{start_hour:o.start_hour,end_hour:o.end_hour,delay_hours:o.delay_hours,total_carbon_g:o.total_carbon_g},savings:R.savings},null,2))}</pre></details>
+    </div>`;
+  }
+  const stage=(n,title,tag,req,body)=>`<div class="stage"><div class="box"><div class="lab"><span>${title}</span><em class="${req?'req':''}">${tag}</em></div>${body}</div></div>`;
+  const panel=`<aside class="card pad panel">
+    <div class="hd" style="margin-bottom:12px"><div><h3>Agendar tarefa</h3><div class="sub">Campos do <span class="code">ScheduleRequest</span> do protótipo</div></div><span class="chip ${S.api.online?'neon':'solar'}">${S.api.online?'API':'LOCAL'}</span></div>
+    <div class="presetbox"><div class="pbar"><span>Tarefas frequentes</span>${ic('bolt')}</div>
+      <div class="list">${PRESETS.map(p=>`<button class="preset ${f.name===p.name?'on':''}" data-preset="${p.id}">${p.name}</button>`).join('')}</div></div>
+    <div class="steps-h"><b>Configuração</b><span>3 etapas</span></div>
+    ${stage(1,'Tarefa','obrigatório',true,`<label class="fld"><small>Nome</small><input id="fName" value="${esc(f.name)}" maxlength="80"></label>`)}
+    ${stage(2,'Janela','duração e prazo',false,`<div class="two"><label class="fld"><small>Duração (1–24 h)</small><input id="fDur" type="number" min="1" max="24" value="${f.dur}"></label><label class="fld"><small>Prazo SLA (até 48 h)</small><input id="fDl" type="number" min="1" max="48" value="${f.dl}"></label></div>`)}
+    ${stage(3,'Carga','potência e executor',false,`<div class="two"><label class="fld"><small>Potência (kW)</small><input id="fKw" type="number" min="0" step="0.5" value="${f.kw}"></label><label class="fld"><small>Executor</small><select id="fExec">${Object.entries(EXEC).map(([v,l])=>`<option value="${v}" ${f.exec===v?'selected':''}>${l}</option>`).join('')}</select></label></div>`)}
+    <div id="fErr"></div>
+    <button class="btn neon wide" data-act="calc" ${S.busy?'disabled':''}>${S.busy?'Calculando…':ic('bolt')+'Calcular janela limpa'}</button>
+    <button class="btn wide" style="margin-top:8px" data-act="goto17">Ver exemplo: treino de IA às 17h</button>
+    ${res}
+  </aside>`;
+
+  const col=(key,title,color,list)=>`<div class="col"><div class="colh"><span><span class="sq" style="background:${color}"></span>${title}</span><span class="n">${list.length}</span></div><div class="jobs">${list.length?list.slice(0,key==='done'?4:8).map(jobCard).join(''):`<div class="empty">${key==='wait'?'Nenhuma tarefa aguardando.<br>Calcule e confirme uma ao lado.':key==='run'?'Nada rodando agora.<br>Avance o relógio.':'Sem tarefas concluídas.'}</div>`}${key==='done'&&list.length>4?`<button class="btn sm" data-go="relatorios">Ver todas no relatório →</button>`:''}</div></div>`;
+
+  $('#v-agendador').innerHTML=`<div class="ws">${panel}
+  <div>
+    <div class="card">
+      <div class="pad" style="padding-bottom:0"><div class="hd"><div><h3>Janelas de energia limpa</h3><div class="sub">Excedente renovável previsto e tarefas programadas nas próximas 48 h</div></div>
+        <div class="filters"><div class="seg">${['NE','SE/CO','S','N'].map(r=>`<button class="${r==='NE'?'on':''}" ${r==='NE'?'':'disabled title="Expansão para os 4 subsistemas do SIN no roadmap"'}>${r}</button>`).join('')}</div><span class="chip ghost">${S.telSource==='api'?'● telemetria da API':'○ telemetria local'}</span></div></div></div>
+      <div class="kpis" style="border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+        <div class="kpi hero" style="border-radius:0"><div class="l">${ic('windows')}Próxima janela limpa</div><div class="v">${nextTxt}</div><p>${next?`${dayLbl(S.now+next.a)} · risco de corte até ${Math.round(next.peak*100)}%`:'sem janela nas próximas 48 h'}</p></div>
+        <div class="kpi"><div class="l">${ic('alert')}Risco máximo</div><div class="v">${Math.round(mx.p*100)}%</div><p>${fmtAbs(mx.abs)} · ${ptSrc(mx.src)}</p></div>
+        <div class="kpi"><div class="l">${ic('leaf')}CO₂ evitado</div><div class="v">${nf(kg(avoided),1)}<small>kg</small></div><p>${all.length} tarefas vs. horário fixo</p></div>
+        <div class="kpi"><div class="l">${ic('coin')}Economia na fatura</div><div class="v">${brl(saved)}</div><p>sempre dentro do SLA</p></div>
+      </div>
+      <div class="pad">${flowChart(fc,chartOpts)}
+        <div class="legend"><span><i style="background:#31F79F"></i>Razão energética (sobra de energia)</span><span><i style="background:#0F7A4F"></i>Confiabilidade elétrica</span><span><i style="background:#06291D"></i>Indisponibilidade externa</span><span><i style="background:rgba(255,197,61,.45)"></i>Pico térmico</span><span><i style="background:#FFFFFF;border:1px solid #06291D"></i>% = risco de corte no pico da janela</span></div></div>
+    </div>
+    <div class="sp"></div>
+    <div class="kanban">${col('wait','Aguardando janela','#C9FCE3',cols.wait)}${col('run','Executando','#31F79F',cols.run)}${col('done','Concluídas','#06291D',cols.done)}</div>
+  </div></div>`;
+}
+function jobCard(j){
+  const st=jobStatus(j),[lbl,cls]=ST[st],c=AV[j.req.task_name.length%AV.length];
+  const prog=st==='run'?(S.now-j.startAbs)/(j.endAbs-j.startAbs):0;
+  return `<div class="job"><div class="top"><span class="av" style="background:${c[0]};color:${c[1]}">${initials(j.req.task_name)}</span><div style="min-width:0"><b>${esc(j.req.task_name)}</b><div class="w">${fmtAbs(j.startAbs)} → ${hh(j.endAbs)}</div></div></div>
+    <div class="m"><div>${nf(j.res.total_energy_kwh)}<span>kWh</span></div><div class="g">−${nf(j.res.savings.carbon_saved_percent,0)}%<span>CO₂</span></div><div>${brl(j.res.savings.cost_saved_brl)}<span>economia</span></div></div>
+    ${st==='run'?`<div class="bar"><span style="width:${Math.round(prog*100)}%"></span></div>`:''}
+    <div class="ft"><span class="chip ${cls}">${lbl}</span><span class="chip ghost">${EXEC[j.exec]||j.exec}</span>${j.source==='exemplo'?'<span class="chip ghost">exemplo</span>':j.source==='api'?'<span class="chip menta">via API</span>':''}</div></div>`;
+}
+
+function renderPrevisao(){
+  const fc=forecast(48),ws=windows(fc),tot={ene:0,cnf:0,ext:0};fc.forEach(f=>{tot.ene+=f.ene;tot.cnf+=f.cnf;tot.ext+=f.ext;});
+  const T=tot.ene+tot.cnf+tot.ext||1,mx=fc.reduce((a,f)=>f.p>a.p?f:a,fc[0]);
+  const causes=[
+    ['ene','#31F79F','Razão energética','A geração renovável passa da demanda somada à capacidade de exportação. A energia sobra e é cortada.','A ECOOPS ataca direto: leva a carga flexível até o excedente.'],
+    ['cnf','#0F7A4F','Confiabilidade elétrica','Limites de transmissão e de estabilidade da rede impedem o escoamento da energia.','Ajuda quando a carga está do lado que exporta, como data centers no Nordeste.'],
+    ['ext','#06291D','Indisponibilidade externa','Equipamentos fora da usina indisponíveis, como linhas em manutenção.','Previsível pelos cronogramas de intervenção: entra no roadmap.'],
+  ];
+  $('#v-previsao').innerHTML=`
+  <div class="card"><div class="kpis" style="border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+    <div class="kpi hero"><div class="l">${ic('alert')}Risco máximo</div><div class="v">${Math.round(mx.p*100)}%</div><p>${fmtAbs(mx.abs)} · ${ptSrc(mx.src)}</p></div>
+    <div class="kpi"><div class="l">${ic('windows')}Janelas previstas</div><div class="v">${ws.length}</div><p>${nf(ws.reduce((s,w)=>s+(w.b-w.a),0))} horas com risco ≥ 50%</p></div>
+    <div class="kpi"><div class="l">${ic('bolt')}Excedente estimado</div><div class="v">${nf(fc.reduce((s,f)=>s+f.mw,0)/1000,1)}<small>GWh</small></div><p>com risco de corte em 48 h</p></div>
+    <div class="kpi"><div class="l">${ic('grid')}Causa predominante</div><div class="v" style="font-size:22px;margin-top:14px">Razão energética</div><p>${nf(tot.ene/T*100,0)}% do volume previsto</p></div>
+  </div></div>
+  <div class="sp"></div>
+  <div class="card pad">
+    <div class="hd"><div><h3>Curtailment previsto por causa · 48 h</h3><div class="sub">Barras empilhadas por hora; linha tracejada = probabilidade de corte</div></div>
+      <div class="seg">${['Nordeste','SE/CO','Sul','Norte'].map((r,i)=>`<button class="${i?'':'on'}" ${i?'disabled title="Expansão para os 4 subsistemas do SIN no roadmap"':''}>${r}</button>`).join('')}</div></div>
+    ${stackChart(fc)}
+    <div class="legend"><span><i style="background:#31F79F"></i>Razão energética</span><span><i style="background:#0F7A4F"></i>Confiabilidade elétrica</span><span><i style="background:#06291D"></i>Indisponibilidade externa</span></div>
+  </div>
+  <div class="sp"></div>
+  <div class="callout"><div class="big">62,3%</div><div><p>dos cortes no 1º quadrimestre de 2026 foram por <b style="color:#fff">razão energética</b>, a causa que mais cresce e a única sem ressarcimento às usinas. Linha nova de transmissão não resolve sobra de energia; demanda flexível resolve.</p><small>Fonte: ONS, via Amatiri Energia (set/2026)</small></div></div>
+  <div class="sp"></div>
+  <div class="causes">${causes.map((c,i)=>`<div class="card pad cause"><div class="rk">${i+1}º motivo de corte (ONS)</div><div class="t"><h3><span class="sw" style="background:${c[1]}"></span>${c[2]}</h3><span class="pct">${nf(tot[c[0]]/T*100,0)}%</span></div><p>${c[3]}</p><p class="act">${c[4]}</p></div>`).join('')}</div>
+  <div class="sp"></div>
+  <div class="card pad">
+    <div class="hd"><div><h3>Janelas de curtailment = janelas de agendamento</h3><div class="sub">Cada janela é energia que seria jogada fora e pode rodar carga flexível</div></div></div>
+    <div class="tw"><table><thead><tr><th>Janela</th><th>Duração</th><th class="num">Risco máx.</th><th class="num">Excedente</th><th>Fonte</th><th>Causa principal</th><th></th></tr></thead><tbody>
+    ${ws.map(w=>`<tr><td><b>${fmtAbs(S.now+w.a)} → ${hh(S.now+w.b)}</b></td><td>${w.b-w.a} h</td><td class="num">${Math.round(w.peak*100)}%</td><td class="num">${nf(w.mwh)} MWh</td><td>${Object.keys(w.src).join(', ')}</td><td>Energética (${nf(w.ene/(w.ene+w.cnf+w.ext)*100,0)}%)</td><td><button class="btn sm dark" data-win="${w.a},${w.b}">Agendar nesta janela →</button></td></tr>`).join('')||'<tr><td colspan="7">Nenhuma janela prevista.</td></tr>'}
+    </tbody></table></div>
+    <p class="note"><b>Modelo demonstrativo.</b> O protótipo expõe hoje a telemetria horária (<span class="code">/api/grid-telemetry</span>). A probabilidade de corte e a divisão por causa são estimadas no navegador a partir dela, com incerteza maior no segundo dia, e os volumes em MW são ilustrativos. Na Fase 2 do roadmap, a previsão passa a vir do backend, com dados abertos do ONS e da CCEE.</p>
+  </div>`;
+}
+
+function snippetBlock(q,R,startAbs){
+  const d=absDate(startAbs),off=-d.getTimezoneOffset(),sign=off>=0?'+':'-',oh=String(Math.floor(Math.abs(off)/60)).padStart(2,'0'),om=String(Math.abs(off)%60).padStart(2,'0');
+  const iso=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}T${String(d.getHours()).padStart(2,'0')}:00:00${sign}${oh}:${om}`;
+  const fn=q.task_name.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'')||'tarefa';
+  const SN={
+    curl:`<span class="c"># 1) pergunte à ECOOPS quando rodar</span>\ncurl -X POST ${esc(S.api.url)}/api/schedule \\\n  -H "Content-Type: application/json" \\\n  -d '${esc(JSON.stringify(q))}'\n\n<span class="c"># → start_hour = ${R.optimal_schedule.start_hour}, delay_hours = ${R.optimal_schedule.delay_hours}</span>`,
+    celery:`<span class="c"># a ECOOPS decide o horário; o Celery executa</span>\nfrom datetime import datetime\nfrom tasks import ${fn}\n\n${fn}.apply_async(eta=datetime.fromisoformat(<span class="s">"${iso}"</span>))`,
+    rq:`<span class="c"># a ECOOPS decide o horário; o RQ executa</span>\nfrom datetime import datetime\nfrom redis import Redis\nfrom rq import Queue\nfrom jobs import ${fn}\n\nQueue(connection=Redis()).enqueue_at(datetime.fromisoformat(<span class="s">"${iso}"</span>), ${fn})`,
+    sidekiq:`<span class="c"># a ECOOPS decide o horário; o Sidekiq executa</span>\n${fn.replace(/(^|_)(\w)/g,(m,a,b)=>b.toUpperCase())}Job.perform_at(Time.iso8601(<span class="s">"${iso}"</span>))`,
+    k8s:`<span class="c"># operador Kubernetes no roadmap (Fase 3)</span>\napiVersion: batch/v1\nkind: CronJob\nmetadata:\n  name: ${fn.replace(/_/g,'-')}\n  annotations:\n    ecoops.io/window: <span class="s">"${iso}"</span>\nspec:\n  schedule: <span class="s">"0 ${d.getHours()} ${d.getDate()} ${d.getMonth()+1} *"</span>`,
+    airflow:`<span class="c"># sensor para Apache Airflow no roadmap (Fase 3)</span>\nfrom datetime import datetime\nfrom airflow.sensors.date_time import DateTimeSensor\n\nespera_janela = DateTimeSensor(\n    task_id=<span class="s">"espera_janela_limpa"</span>,\n    target_time=datetime.fromisoformat(<span class="s">"${iso}"</span>),\n)`
+  };
+  const k=S.snip==='curl'?'curl':S.form.exec;
+  return `<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><button class="btn sm ${S.snip==='curl'?'neon':''}" data-snip="curl">cURL · API</button><button class="btn sm ${S.snip!=='curl'?'neon':''}" data-snip="exec">${EXEC[S.form.exec]}</button></div><pre>${SN[k]}</pre>`;
+}
+
+function reportData(){
+  const js=S.jobs.filter(j=>S.includeExamples||j.source!=='exemplo').sort((a,b)=>a.startAbs-b.startAbs);
+  const riskByHour={};for(let h=0;h<24;h++){const ci=+tAt(h).carbon_intensity_g_kwh;riskByHour[h]=Math.pow(clamp((105-ci)/80),1.15)*.96;}
+  let kwh=0,em=0,base=0,cost=0,costB=0,clean=0,cleanB=0,surplus=0,greenH=0;const mix={'Solar':0,'Eólica':0,'Hídrica':0,'Térmica fóssil':0};
+  js.forEach(j=>{const P=j.req.estimated_power_kw;kwh+=j.res.total_energy_kwh;em+=j.res.optimal_schedule.total_carbon_g;base+=j.res.immediate_schedule.total_carbon_g;cost+=j.res.optimal_schedule.total_cost_brl;costB+=j.res.immediate_schedule.total_cost_brl;
+    j.res.optimal_schedule.hourly_breakdown.forEach(s=>{if(s.carbon_intensity_g_kwh<=CLEAN_CI){clean+=P;greenH++;}if(riskByHour[s.hour]>=RISK_WINDOW)surplus+=P;const cs=srcCats(s.primary_source);cs.forEach(c=>mix[c]+=P/cs.length);});
+    j.res.immediate_schedule.hourly_breakdown.forEach(s=>{if(s.carbon_intensity_g_kwh<=CLEAN_CI)cleanB+=P;});});
+  return {js,kwh,em,base,cost,costB,clean,cleanB,surplus,greenH,mix};
+}
+function renderRelatorios(){
+  const D=reportData(),al=D.kwh?D.clean/D.kwh*100:0,alB=D.kwh?D.cleanB/D.kwh*100:0,mxEm=Math.max(1,...D.js.map(j=>j.res.immediate_schedule.total_carbon_g)),mixT=Object.values(D.mix).reduce((a,b)=>a+b,0)||1;
+  $('#v-relatorios').innerHTML=`
+  <div class="filters noprint" style="margin-bottom:16px"><button class="btn ${S.includeExamples?'dark':''}" data-act="toggle-ex">${S.includeExamples?'✓ ':''}Incluir histórico de exemplo</button><button class="btn" data-act="csv">Exportar CSV</button><button class="btn" data-act="print">Imprimir / salvar PDF</button></div>
+  <div class="g4">
+    <div class="card mcard dark"><span class="chip neon">ALINHAMENTO RENOVÁVEL</span><div class="v">${nf(al,0)}%</div><div class="gauge"><span style="width:${al}%"></span></div><p>da energia consumida em horas limpas (≤ ${CLEAN_CI} gCO₂/kWh). Sem a ECOOPS: ${nf(alB,0)}%</p></div>
+    <div class="card mcard"><span class="chip">EMISSÕES · ESCOPO 2</span><div class="v">${nf(kg(D.em),1)}<small>kgCO₂e</small></div><p>método location-based · ${nf(D.kwh)} kWh consumidos</p></div>
+    <div class="card mcard"><span class="chip menta">CO₂ EVITADO</span><div class="v">${nf(kg(D.base-D.em),1)}<small>kg</small></div><p>${D.base?nf((D.base-D.em)/D.base*100,1):0}% abaixo da execução imediata</p></div>
+    <div class="card mcard"><span class="chip solar">ENERGIA DE EXCEDENTE</span><div class="v">${nf(D.surplus)}<small>kWh</small></div><p>consumidos em janelas de curtailment · ${D.greenH} horas limpas</p></div>
+  </div>
+  <div class="sp"></div>
+  <div class="g21">
+    <div class="card pad"><div class="hd"><div><h3>Emissões por tarefa</h3><div class="sub">Execução imediata vs. janela escolhida pela ECOOPS (gCO₂e)</div></div></div>
+      <div class="hb">${D.js.map(j=>`<div class="n" title="${esc(j.req.task_name)}">${esc(j.req.task_name)}</div><div class="tr"><div class="b" style="width:${j.res.immediate_schedule.total_carbon_g/mxEm*100}%;background:#FFC53D" title="Imediato: ${nf(j.res.immediate_schedule.total_carbon_g)} g"></div><div class="b" style="width:${Math.max(.5,j.res.optimal_schedule.total_carbon_g/mxEm*100)}%;background:#0F7A4F" title="ECOOPS: ${nf(j.res.optimal_schedule.total_carbon_g)} g"></div></div>`).join('')||'<div class="empty" style="grid-column:1/-1">Sem tarefas no período.</div>'}</div>
+      <div class="legend"><span><i style="background:#FFC53D"></i>Executar agora</span><span><i style="background:#0F7A4F"></i>Janela ECOOPS</span></div></div>
+    <div class="card pad"><h3 class="mf" style="font-size:16px">Origem da energia</h3><div class="sub" style="font-size:13px;color:var(--mute)">kWh das tarefas por fonte predominante na hora</div>
+      <div class="mix">${Object.entries(D.mix).map(([k,v])=>`<span style="width:${v/mixT*100}%;background:${CAT_COLOR[k]}" title="${k}: ${nf(v)} kWh"></span>`).join('')}</div>
+      ${Object.entries(D.mix).map(([k,v])=>`<div class="li"><span><span class="sw" style="background:${CAT_COLOR[k]}"></span>${k}</span><b>${nf(v/mixT*100,0)}%</b></div>`).join('')}
+      <div class="li" style="margin-top:12px;border:0"><span>Fatura sem a ECOOPS</span><b>${brl(D.costB)}</b></div>
+      <div class="li" style="border:0"><span>Fatura com a ECOOPS</span><b style="color:var(--musgo)">${brl(D.cost)}</b></div></div>
+  </div>
+  <div class="sp"></div>
+  <div class="card pad"><div class="hd"><div><h3>Registro de execuções</h3><div class="sub">Base para auditoria GHG Protocol · Escopo 2</div></div></div>
+    <div class="tw"><table><thead><tr><th>Tarefa</th><th>Janela</th><th>Status</th><th class="num">kWh</th><th class="num">kgCO₂e</th><th class="num">Evitado</th><th class="num">R$</th><th>Fonte</th><th>Origem</th></tr></thead><tbody>
+    ${D.js.map(j=>{const [l,c]=ST[jobStatus(j)];return `<tr><td><b>${esc(j.req.task_name)}</b></td><td>${fmtAbs(j.startAbs)} → ${hh(j.endAbs)}</td><td><span class="chip ${c}">${l}</span></td><td class="num">${nf(j.res.total_energy_kwh)}</td><td class="num">${nf(kg(j.res.optimal_schedule.total_carbon_g),2)}</td><td class="num">−${nf(j.res.savings.carbon_saved_percent,0)}%</td><td class="num">${nf(j.res.optimal_schedule.total_cost_brl,2)}</td><td>${[...new Set(j.res.optimal_schedule.hourly_breakdown.map(s=>ptSrc(s.primary_source)))].slice(0,2).join(', ')}</td><td><span class="chip ${j.source==='api'?'neon':'ghost'}">${j.source}</span></td></tr>`;}).join('')||'<tr><td colspan="9">Sem registros.</td></tr>'}
+    </tbody></table></div>
+    <p class="note"><b>Prévia.</b> Emissões = potência × intensidade de carbono horária da telemetria (location-based). Relatórios auditáveis GHG Protocol Escopo 2 estão na Fase 4 do roadmap. Linhas com origem <i>exemplo</i> são dados fictícios da demonstração.</p>
+  </div>`;
+}
+
+function renderIntegracao(){
+  $('#v-integracao').innerHTML=`<div class="g2">
+    <div class="card pad">
+      <div class="hd"><div><h3>Status da conexão</h3><div class="sub">${S.api.online?'A plataforma está conversando com o protótipo.':'Sem resposta da API: a plataforma roda em modo demonstração.'}</div></div><span class="chip ${S.api.online?'neon':'solar'}">${S.api.online?'ONLINE':'OFFLINE'}</span></div>
+      <label class="fld"><small>URL base da API</small><input id="apiUrl2" value="${esc(S.api.url)}"></label>
+      <div class="filters" style="margin-top:10px"><button class="btn neon" data-act="save-conn2">Testar e conectar</button><button class="btn" data-act="retry">Testar de novo</button></div>
+      <div style="margin-top:16px">
+        <div class="ep"><span class="mth get">GET</span><code>/</code><span class="d">health check</span></div>
+        <div class="ep"><span class="mth get">GET</span><code>/api/grid-telemetry</code><span class="d">curva de 24 h · ${S.telSource==='api'?'em uso':'usando cópia local'}</span></div>
+        <div class="ep"><span class="mth post">POST</span><code>/api/schedule</code><span class="d">janela ótima dentro do SLA</span></div>
+      </div>
+      <pre><span class="c"># rodar o protótipo </span>\npython -m venv .venv && source .venv/bin/activate\npip install -r requirements.txt\nuvicorn backend.main:app --reload --port 8000</pre>
+      <p class="note">O backend já libera CORS para qualquer origem, então este arquivo pode ser aberto direto do computador. Se ele for aberto por um endereço <span class="code">https://</span>, alguns navegadores bloqueiam chamadas para <span class="code">http://localhost</span>: nesse caso, abra o arquivo localmente.</p>
+    </div>
+    <div class="card pad">
+      <div class="hd"><div><h3>Log de requisições</h3><div class="sub">Tudo que a plataforma pediu à API nesta sessão</div></div></div>
+      <div class="log">${S.log.length?S.log.map(e=>`<div><span class="dim">${e.time.toLocaleTimeString('pt-BR')}</span> ${e.method.padEnd(4,' ')} ${esc(e.path)} <span class="${typeof e.status==='number'&&e.status<400?'ok':'bad'}">${e.status}</span> <span class="dim">${e.ms} ms</span></div>`).join(''):'<span class="dim">nenhuma requisição ainda</span>'}</div>
+      <div class="sp"></div>
+      <h3 class="mf" style="font-size:16px;margin-bottom:6px">Papel na arquitetura</h3>
+      <div class="tw"><table><thead><tr><th></th><th>Celery · RQ · Airflow</th><th>ECOOPS</th></tr></thead><tbody>
+        <tr><td><b>Papel</b></td><td>Executa a tarefa</td><td>Escolhe o momento</td></tr>
+        <tr><td><b>Gatilho</b></td><td>Fila, atraso ou cron</td><td>Previsão de energia limpa + SLA</td></tr>
+        <tr><td><b>Critério</b></td><td>CPU, memória, vazão</td><td>gCO₂/kWh, tarifa e risco de corte</td></tr>
+        <tr><td><b>Métrica</b></td><td>Tarefas/s, latência</td><td>kgCO₂ evitado, horas limpas, R$</td></tr>
+      </tbody></table></div>
+    </div></div>`;
+}
+
+function renderAll(){
+  renderAgendador();renderPrevisao();renderRelatorios();renderIntegracao();
+  $('#clk').textContent=absDate(S.now).toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'}).replace('.','')+' · '+hh(S.now).replace('h',':00');
+}
+function go(v){
+  S.view=v;document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));
+  document.querySelectorAll('#tabs .tab').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  const [eb,h1,hp]=VIEWS[v];$('#eb').textContent=eb;$('#h1').textContent=h1;$('#hp').textContent=hp;
+  if(v==='integracao')renderIntegracao();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ---------------- ações ---------------- */
+function readForm(){const g=id=>document.getElementById(id);if(!g('fName'))return;const f=S.form;f.name=g('fName').value;f.dur=parseInt(g('fDur').value,10);f.dl=parseInt(g('fDl').value,10);f.kw=parseFloat(g('fKw').value);f.exec=g('fExec').value;}
+async function calc(){
+  readForm();const f=S.form,req={task_name:f.name.trim(),duration_hours:f.dur,deadline_hours_from_now:f.dl,estimated_power_kw:f.kw,current_hour:mod24(S.now)};
+  const v=validate(req);if(v){$('#fErr').innerHTML=`<p class="err">${v}</p>`;return;}
+  S.busy=true;S.resultErr=null;renderAgendador();
+  let res=null,src='local';
+  if(S.api.online){try{res=await api('POST','/api/schedule',req);src='api';}catch(e){
+    if(e.status===422){S.busy=false;S.result=null;S.resultErr='A API recusou os dados: '+((e.data&&e.data.detail&&e.data.detail[0]&&e.data.detail[0].msg)||'validação falhou');renderAgendador();return;}
+    S.api.online=false;renderConn();toast('A API não respondeu: calculado no navegador');}}
+  if(!res)res=localSchedule(req);
+  S.result=res;S.resultReq=req;S.resultSource=src;S.resultAt=S.now;S.busy=false;renderAgendador();
+  if(window.innerWidth<1180){const r=document.querySelector('.res');if(r)r.scrollIntoView({behavior:'smooth',block:'nearest'});}
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||b.disabled)return;
+  if(b.dataset.v)return go(b.dataset.v);
+  if(b.dataset.go)return go(b.dataset.go);
+  if(b.dataset.preset){readForm();const p=PRESETS.find(x=>x.id===b.dataset.preset);Object.assign(S.form,{name:p.name,dur:p.dur,dl:p.dl,kw:p.kw});S.result=null;S.resultErr=null;return renderAgendador();}
+  if(b.dataset.snip){S.snip=b.dataset.snip==='curl'?'curl':'exec';renderAgendador();const d=document.querySelectorAll('.res details')[1];if(d)d.open=true;return;}
+  if(b.dataset.win){const [a,bb]=b.dataset.win.split(',').map(Number);S.form.dur=Math.max(1,Math.min(S.form.dur,bb-a));S.form.dl=Math.min(48,Math.max(S.form.dur,bb));S.result=null;S.resultErr=null;renderAgendador();go('agendador');return toast(`Prazo ajustado para cobrir a janela até ${hh(S.now+bb)}`);}
+  switch(b.dataset.act){
+    case 'hour':readForm();S.now+=+b.dataset.d;S.result=null;renderAll();break;
+    case 'now':readForm();S.now=new Date().getHours();S.result=null;renderAll();break;
+    case 'goto17':S.now=Math.floor(S.now/24)*24+17;Object.assign(S.form,{name:PRESETS[0].name,dur:4,dl:24,kw:40});S.result=null;renderAll();calc();break;
+    case 'calc':calc();break;
+    case 'reset-res':S.result=null;renderAgendador();break;
+    case 'confirm':{const j=mkJob(S.resultReq,S.result,S.resultAt,S.resultSource,S.form.exec);S.jobs.push(j);S.result=null;renderAll();toast(`“${j.req.task_name}” na fila para ${fmtAbs(j.startAbs)}`);break;}
+    case 'toggle-ex':S.includeExamples=!S.includeExamples;renderAll();break;
+    case 'csv':exportCSV();break;
+    case 'print':window.print();break;
+    case 'open-conn':$('#apiUrl').value=S.api.url;$('#dlg').showModal();break;
+    case 'close-conn':$('#dlg').close();break;
+    case 'save-conn':setUrl($('#apiUrl').value);$('#dlg').close();break;
+    case 'save-conn2':setUrl($('#apiUrl2').value);break;
+    case 'retry':connect().then(()=>toast(S.api.online?'API conectada':'A API não respondeu'));break;
+  }
+});
+function setUrl(u){u=(u||'').trim()||'http://localhost:8000';if(!/^https?:\/\//.test(u))u='http://'+u;S.api.url=u.replace(/\/+$/,'');try{localStorage.setItem('ecoops.api',S.api.url);}catch(e){}connect().then(()=>toast(S.api.online?'API conectada':'A API não respondeu: modo demonstração'));}
+function exportCSV(){
+  const D=reportData(),rows=[['tarefa','inicio','fim','status','kwh','gco2e_ecoops','gco2e_imediato','evitado_pct','custo_brl','custo_imediato_brl','origem']];
+  D.js.forEach(j=>rows.push([j.req.task_name,absDate(j.startAbs).toISOString(),absDate(j.endAbs).toISOString(),ST[jobStatus(j)][0],j.res.total_energy_kwh,j.res.optimal_schedule.total_carbon_g,j.res.immediate_schedule.total_carbon_g,j.res.savings.carbon_saved_percent,j.res.optimal_schedule.total_cost_brl,j.res.immediate_schedule.total_cost_brl,j.source]));
+  const csv=rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(';')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'}));a.download='ecoops-relatorio.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+
+seedExamples();renderConn();renderAll();connect();
+</script>
+</body>
+</html>

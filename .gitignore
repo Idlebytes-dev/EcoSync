@@ -69,3 +69,7 @@ tmp/
 
 #AI Related
 tasks/
+
+#Frontend
+frontend/node_modules/
+frontend/dist/
