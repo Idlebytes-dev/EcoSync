@@ -1,5 +1,9 @@
 # EcoOps 🌱⚡
 
+![Logo EcoOps](./frontend/public/ecoops_cover_git.png)
+
+**Acesse aqui o nosso site: https://eco-sync-ten.vercel.app/**
+
 **Motor de Agendamento Inteligente de Cargas de Trabalho Consciente de Carbono e Custos**
 
 O **EcoOps** é uma plataforma de *Green Computing* desenvolvida em **FastAPI** e **Pydantic V2**, com foco na gestão e operação energética que prevê a geração diária de usinas renováveis e antecipa eventos de *curtailment* (cortes de geração). A partir dessas previsões, o sistema conecta usinas e clientes em tempo real, agenda operações industriais nas melhores janelas de disponibilidade limpa e gera indicadores consolidados de impacto **ESG**.
