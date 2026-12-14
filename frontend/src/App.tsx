@@ -32,16 +32,15 @@ import {
   ViewId,
 } from './types/ecoops';
 
+const DEFAULT_API = import.meta.env.PROD ? '' : 'http://localhost:8000';
+
 const INITIAL_API_URL = (() => {
   const envUrl = import.meta.env.VITE_API_URL?.trim();
-  if (envUrl) {
-    return envUrl;
-  }
-
+  if (envUrl) return envUrl;
   try {
-    return localStorage.getItem('ecoops.api') || 'http://localhost:8000';
+    return localStorage.getItem('ecoops.api') || DEFAULT_API;
   } catch {
-    return 'http://localhost:8000';
+    return DEFAULT_API;
   }
 })();
 
