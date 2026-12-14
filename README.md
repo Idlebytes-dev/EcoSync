@@ -2,7 +2,7 @@
 
 ![Logo EcoOps](./frontend/public/ecoops_cover_git.png)
 
-**Acesse aqui o nosso site: https://eco-sync-ten.vercel.app/**
+**Acesse aqui o nosso site: https://ecocopy.vercel.app**
 
 **Motor de Agendamento Inteligente de Cargas de Trabalho Consciente de Carbono e Custos**
 
