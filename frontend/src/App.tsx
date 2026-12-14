@@ -33,6 +33,11 @@ import {
 } from './types/ecoops';
 
 const INITIAL_API_URL = (() => {
+  const envUrl = import.meta.env.VITE_API_URL?.trim();
+  if (envUrl) {
+    return envUrl;
+  }
+
   try {
     return localStorage.getItem('ecoops.api') || 'http://localhost:8000';
   } catch {
